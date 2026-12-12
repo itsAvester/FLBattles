@@ -297,7 +297,7 @@ export default function BattleQueue() {
   };
 
   return (
-    <div className="card battle-queue-card">
+    <div className="card battle-queue-card fl-session-queue">
       {lobbyBlockOverlay && (
         <div
           className="lobby-block-overlay"
@@ -322,24 +322,12 @@ export default function BattleQueue() {
       )}
       <div className="battle-queue-head">
         <div>
-          <p className="panel-label">Battle queue</p>
-          <h2>Choose your battle type</h2>
-          <p>
-            Queue into ranked battles that affect your rating, or create an
-            invite-only custom lobby for friends, collabs, and practice rounds.
-          </p>
+          <h2>Play</h2>
         </div>
       </div>
 
       <div className="battle-queue-action-row">
-        <button
-          type="button"
-          onClick={handleFindRankedMatch}
-          className="btn-primary"
-          disabled={isBusy}
-        >
-          {status === "searching" ? "Searching..." : "Find Ranked Match"}
-        </button>
+
 
         <button
           type="button"
@@ -348,10 +336,10 @@ export default function BattleQueue() {
             setShowJoinCustom(false);
             resetError();
           }}
-          className="btn-secondary"
+          className="btn-primary"
           disabled={isBusy}
         >
-          {showCustomSetup ? "Hide Custom Setup" : "Create Custom Lobby"}
+          <img src="/icons/battle-private.png" alt="" />{showCustomSetup ? "Close setup" : "Create lobby"}
         </button>
 
         <button
@@ -364,7 +352,15 @@ export default function BattleQueue() {
           className="btn-secondary"
           disabled={isBusy}
         >
-          {showJoinCustom ? "Hide Join Form" : "Join Custom Lobby"}
+          <img src="/icons/battle-join.png" alt="" />{showJoinCustom ? "Close join" : "Join lobby"}
+        </button>
+        <button
+          type="button"
+          onClick={handleFindRankedMatch}
+          className="btn-secondary"
+          disabled={isBusy}
+        >
+          <img src="/icons/battle-ranked.png" alt="" />{status === "searching" ? "Searching..." : "Ranked play"}
         </button>
       </div>
 
@@ -385,15 +381,13 @@ export default function BattleQueue() {
         <div className="custom-lobby-builder">
           <div className="custom-lobby-builder-head">
             <div>
-              <p className="panel-label">Custom battle setup</p>
-              <h3>Host an invite-only room</h3>
+              <h3>Create lobby</h3>
             </div>
             <span className="custom-lobby-builder-pill">2–30 players</span>
           </div>
 
           <p className="custom-lobby-helper">
-            Custom lobbies are not public matchmaking. Share the lobby ID or URL
-            with people you want to invite.
+            Share the invite link with friends.
           </p>
 
           <div className="custom-lobby-form-grid">
@@ -517,8 +511,7 @@ export default function BattleQueue() {
         <div className="custom-lobby-builder">
           <div className="custom-lobby-builder-head">
             <div>
-              <p className="panel-label">Join custom battle</p>
-              <h3>Enter a lobby ID</h3>
+              <h3>Join lobby</h3>
             </div>
             <span className="custom-lobby-builder-pill">Invite only</span>
           </div>

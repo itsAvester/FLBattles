@@ -3,13 +3,15 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import NavBar from "./components/NavBar";
 import SiteFooter from "./components/SiteFooter";
-import { Manrope } from "next/font/google";
+import { Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import RegisteredProducerCount from "./components/RegisteredProducerCount";
+import { LatestWinner } from "./components/RecentChampions";
 
-const manrope = Manrope({
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  // Keep the legacy CSS variable so existing page and Ember styles use Sora.
   variable: "--font-manrope",
 });
 
@@ -24,11 +26,11 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://flbattles.com"),
   applicationName: "FLBattles",
   title: {
-    default: "FLBattles | Online Beat Battles for Music Producers",
+    default: "FLBattles | Beat Battles with Friends",
     template: "%s | FLBattles",
   },
   description:
-    "Join online beat battles, host custom producer battles, flip samples, vote on beats, and climb the FLBattles leaderboard.",
+    "Host private beat battles with friends, flip samples, vote on beats, or compete in ranked seasons.",
   keywords: [
     "beat battles",
     "beat battle",
@@ -45,18 +47,18 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "FLBattles | Online Beat Battles for Music Producers",
+    title: "FLBattles | Beat Battles with Friends",
     description:
-      "Compete in ranked beat battles, host private custom lobbies, flip samples, vote on producers, and climb the leaderboard.",
+      "Host private beat battles with friends or compete in ranked seasons and climb the leaderboard.",
     url: "https://flbattles.com",
     siteName: "FLBattles",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FLBattles | Online Beat Battles for Music Producers",
+    title: "FLBattles | Beat Battles with Friends",
     description:
-      "Join ranked beat battles, host custom producer battles, flip samples, vote, and climb the leaderboard.",
+      "Host private beat battles with friends or compete in ranked seasons and climb the leaderboard.",
   },
   robots: {
     index: true,
@@ -66,19 +68,23 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={manrope.variable}>
+    <html lang="en" className={sora.variable}>
       <body>
-        <NavBar />
+        <div className="fl-site-first-screen">
+          <NavBar />
 
-        <div className="beta-banner">
-          <span className="beta-pill">LIVE BETA</span>
-          <span>
-            Custom lobby bug fixed! · Host a private beat battle in seconds · Invite friends with a lobby
-            link · <RegisteredProducerCount suffix="+ producers joined" />
-          </span>
+          <div className="beta-banner fl-beta-banner">
+            <div className="fl-beta-community">
+              <span className="beta-pill">LIVE BETA</span>
+              <span>
+                <RegisteredProducerCount suffix="+ producers joined" />
+              </span>
+            </div>
+            <LatestWinner />
+          </div>
+
+          <main className="page">{children}</main>
         </div>
-
-        <main className="page">{children}</main>
 
         <SiteFooter />
         <Analytics />

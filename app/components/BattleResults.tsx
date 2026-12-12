@@ -312,12 +312,13 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
 
   const winnerName = winner?.isSelf ? "You" : winner?.displayName ?? "No winner yet";
   const isRanked = lobby?.mode !== "custom";
+  const nextBattlePath = lobby?.mode === "custom" ? "/battles?mode=private" : lobby?.mode === "ranked" ? "/battles?mode=ranked" : "/battles";
   const isHostVote = lobby?.voting_style === "host";
   const hasTieForFirst = rows.length > 1 && rows[0]?.votes === rows[1]?.votes;
 
   if (loading) {
     return (
-      <div className="card battle-results-shell">
+      <div className="card battle-results-shell fl-session-card fl-session-results">
         <div className="battle-results-loading">
           <div className="spinner" />
           <p>Loading battle results...</p>
@@ -327,25 +328,25 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
   }
 
   return (
-    <div className="card battle-results-shell">
+    <div className="card battle-results-shell fl-session-card fl-session-results">
       <section className="battle-results-hero">
         <div>
           <div className="battle-results-eyebrow-row">
-            <span className="battle-results-eyebrow">Final results</span>
+            
             <span
               className={`battle-results-mode-pill ${
                 isRanked ? "battle-results-mode-ranked" : "battle-results-mode-custom"
               }`}
             >
-              {isRanked ? "Ranked Battle" : "Custom Battle"}
+              {lobby ? isRanked ? "Ranked" : "Private · Unranked" : "Battle"}
             </span>
           </div>
 
-          <h2>Battle Results</h2>
+          <h2>Results</h2>
           <p>
             {rows.length > 0
               ? hasTieForFirst
-                ? "Top submissions were tied on votes. Final placement follows the saved battle result."
+                ? "Tied on votes · Saved result determines placement."
                 : isHostVote
                   ? `${winnerName} was selected by the host as the winner.`
                   : `${winnerName} took the battle with ${winner?.votes ?? 0} vote${
@@ -371,6 +372,10 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
             </div>
           </div>
 
+          <div className="fl-results-actions">
+            <button type="button" className="btn-primary" onClick={() => router.push(nextBattlePath)}>{lobby?.mode === "custom" ? "Create another lobby" : lobby?.mode === "ranked" ? "Play ranked again" : "Play again"}</button>
+            <a className="btn-secondary" href={lobby?.mode === "ranked" ? "/leaderboard" : "/battles?mode=join"}>{lobby?.mode === "ranked" ? "Leaderboard" : "Join lobby"}</a>
+          </div>
           <div className="battle-results-report-row" aria-label="Report options">
             <a
               className="battle-context-report-link"
@@ -390,6 +395,141 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
 
       {error && <div className="battle-results-error">{error}</div>}
 
+      {rows.length === 0 ? (
+        <div className="battle-results-empty">
+          <h3>No beats submitted</h3>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => router.push(nextBattlePath)}
+          >
+            Back to Battles
+          </button>
+        </div>
+      ) : (
+        <>
+          <section className="battle-podium-section">
+            <div className="battle-results-section-header">
+              <h3>Top producers</h3>
+            </div>
+
+            <div className="battle-podium-grid">
+              {podiumVisualOrder.map((row) => {
+                const actualPlace =
+                  rows.findIndex((r) => r.user_id === row.user_id) + 1;
+                const votePercent =
+                  totalVotes > 0 ? Math.round((row.votes / totalVotes) * 100) : 0;
+                const name = row.isSelf ? "You" : row.displayName;
+                const isWinner = row.user_id === winner?.user_id;
+                const badge = getBadgeMeta(row.selectedBadgeKey);
+
+                return (
+                  <article
+                    key={row.user_id}
+                    className={`${getPodiumClass(actualPlace)} ${
+                      isWinner ? "podium-card-winner" : ""
+                    }`}
+                  >
+                    <div className="podium-place-badge">{getOrdinal(actualPlace)}</div>
+                    <div className="podium-name-row">
+                      <BadgeIcon badgeKey={row.selectedBadgeKey} size={34} />
+                      <h4>{name}</h4>
+                      {isWinner && <span className="podium-winner-pill">Winner</span>}
+                    </div>
+                    <p>
+                      {isHostVote
+                        ? row.user_id === winner?.user_id
+                          ? "Host selection"
+                          : "Not selected"
+                        : `${row.votes} vote${row.votes === 1 ? "" : "s"} · ${votePercent}% of total`}
+                    </p>
+                    <div className="podium-meter-track">
+                      <div
+                        className="podium-meter-fill"
+                        style={{ width: `${votePercent}%` }}
+                      />
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="battle-results-track-section">
+            <div className="battle-results-section-header battle-results-track-header">
+              <div>
+                <h3>Listen to the beats</h3>
+              </div>
+
+
+            </div>
+
+            <div className="battle-results-track-list">
+              {rows.map((row, index) => {
+                const place = index + 1;
+                const name = row.isSelf ? "You" : row.displayName;
+                const votePercent =
+                  totalVotes > 0 ? Math.round((row.votes / totalVotes) * 100) : 0;
+                const isWinner = row.user_id === winner?.user_id;
+                const badge = getBadgeMeta(row.selectedBadgeKey);
+
+                return (
+                  <article
+                    key={row.user_id}
+                    className={`battle-result-track-card ${
+                      isWinner ? "battle-result-track-card-winner" : ""
+                    }`}
+                  >
+                    <div className="battle-result-track-topline">
+                      <div className="battle-result-rank-block">
+                        <span className="battle-result-rank-number">#{place}</span>
+                        <div>
+                          <h4
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                              flexWrap: "wrap",
+                            }}
+                          >
+                            {isWinner && <img className="fl-result-trophy" src="/icons/battle-ranked.png" alt="Winner" />}
+                            <BadgeIcon badgeKey={row.selectedBadgeKey} size={34} />
+                            {name}
+                          </h4>
+                          <p>
+                            {isHostVote
+                              ? row.user_id === winner?.user_id
+                                ? "Host selection"
+                                : "Not selected"
+                              : `${row.votes} vote${row.votes === 1 ? "" : "s"} · ${votePercent}%`}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="battle-result-vote-pill">
+                        {isHostVote
+                          ? row.user_id === winner?.user_id
+                            ? "Host pick"
+                            : "No"
+                          : `${row.votes} vote${row.votes === 1 ? "" : "s"}`}
+                      </div>
+                    </div>
+
+                    <div className="battle-result-card-meter">
+                      <div style={{ width: `${votePercent}%` }} />
+                    </div>
+
+                    <audio controls className="battle-result-audio-player">
+                      <source src={row.audio_url} />
+                      Your browser does not support the audio element.
+                    </audio>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        </>
+      )}
       {badgeUnlocks.length > 0 && (
         <section
           style={{
@@ -401,8 +541,7 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
         >
           <div className="battle-results-section-header">
             <div>
-              <span className="battle-results-eyebrow">Badge unlocks</span>
-              <h3>New achievements earned</h3>
+              <h3>Achievements</h3>
             </div>
           </div>
 
@@ -481,149 +620,6 @@ export default function BattleResults({ battleId }: BattleResultsProps) {
         </section>
       )}
 
-      {rows.length === 0 ? (
-        <div className="battle-results-empty">
-          <h3>No submissions for this battle</h3>
-          <p>This battle ended without any uploaded beats.</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => router.push("/battles")}
-          >
-            Back to Battles
-          </button>
-        </div>
-      ) : (
-        <>
-          <section className="battle-podium-section">
-            <div className="battle-results-section-header">
-              <h3>Top producers</h3>
-            </div>
-
-            <div className="battle-podium-grid">
-              {podiumVisualOrder.map((row) => {
-                const actualPlace =
-                  rows.findIndex((r) => r.user_id === row.user_id) + 1;
-                const votePercent =
-                  totalVotes > 0 ? Math.round((row.votes / totalVotes) * 100) : 0;
-                const name = row.isSelf ? "You" : row.displayName;
-                const isWinner = row.user_id === winner?.user_id;
-                const badge = getBadgeMeta(row.selectedBadgeKey);
-
-                return (
-                  <article
-                    key={row.user_id}
-                    className={`${getPodiumClass(actualPlace)} ${
-                      isWinner ? "podium-card-winner" : ""
-                    }`}
-                  >
-                    <div className="podium-place-badge">{getOrdinal(actualPlace)}</div>
-                    <div className="podium-name-row">
-                      <BadgeIcon badgeKey={row.selectedBadgeKey} size={34} />
-                      <h4>{name}</h4>
-                      {isWinner && <span className="podium-winner-pill">Winner</span>}
-                    </div>
-                    <p>
-                      {isHostVote
-                        ? row.user_id === winner?.user_id
-                          ? "Host selection"
-                          : "Not selected"
-                        : `${row.votes} vote${row.votes === 1 ? "" : "s"} · ${votePercent}% of total`}
-                    </p>
-                    <div className="podium-meter-track">
-                      <div
-                        className="podium-meter-fill"
-                        style={{ width: `${votePercent}%` }}
-                      />
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-
-          <section className="battle-results-track-section">
-            <div className="battle-results-section-header battle-results-track-header">
-              <div>
-                <span className="battle-results-eyebrow">All submissions</span>
-                <h3>Playback and vote breakdown</h3>
-              </div>
-
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => router.push("/battles")}
-              >
-                New Battle
-              </button>
-            </div>
-
-            <div className="battle-results-track-list">
-              {rows.map((row, index) => {
-                const place = index + 1;
-                const name = row.isSelf ? "You" : row.displayName;
-                const votePercent =
-                  totalVotes > 0 ? Math.round((row.votes / totalVotes) * 100) : 0;
-                const isWinner = row.user_id === winner?.user_id;
-                const badge = getBadgeMeta(row.selectedBadgeKey);
-
-                return (
-                  <article
-                    key={row.user_id}
-                    className={`battle-result-track-card ${
-                      isWinner ? "battle-result-track-card-winner" : ""
-                    }`}
-                  >
-                    <div className="battle-result-track-topline">
-                      <div className="battle-result-rank-block">
-                        <span className="battle-result-rank-number">#{place}</span>
-                        <div>
-                          <h4
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 10,
-                              flexWrap: "wrap",
-                            }}
-                          >
-                            {isWinner ? "🏆" : ""}
-                            <BadgeIcon badgeKey={row.selectedBadgeKey} size={34} />
-                            {name}
-                          </h4>
-                          <p>
-                            {isHostVote
-                              ? row.user_id === winner?.user_id
-                                ? "Host selection"
-                                : "Not selected"
-                              : `${row.votes} vote${row.votes === 1 ? "" : "s"} · ${votePercent}%`}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="battle-result-vote-pill">
-                        {isHostVote
-                          ? row.user_id === winner?.user_id
-                            ? "Host pick"
-                            : "No"
-                          : `${row.votes} vote${row.votes === 1 ? "" : "s"}`}
-                      </div>
-                    </div>
-
-                    <div className="battle-result-card-meter">
-                      <div style={{ width: `${votePercent}%` }} />
-                    </div>
-
-                    <audio controls className="battle-result-audio-player">
-                      <source src={row.audio_url} />
-                      Your browser does not support the audio element.
-                    </audio>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-        </>
-      )}
     </div>
   );
 }

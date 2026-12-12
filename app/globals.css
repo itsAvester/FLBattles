@@ -15757,3 +15757,1235 @@ button.battle-custom-segment-active:hover {
     width: 100% !important;
   }
 }
+
+/* =========================================================
+   HOME — GAME LAUNCH MENU (homepage only)
+   ========================================================= */
+/* A real first-screen wrapper keeps the footer outside the viewport,
+   without estimating the changing heights of the nav and beta banner. */
+.fl-site-first-screen { display: contents; }
+
+.fl-site-first-screen:has(.fl-game-home) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.fl-site-first-screen:has(.fl-game-home) > .page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.fl-game-home) .beta-banner {
+  padding-block: 7px;
+}
+
+.fl-game-home {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vh, 48px) 20px;
+}
+
+.fl-game-menu {
+  width: min(100%, 680px);
+  min-width: 0;
+}
+
+.fl-game-heading {
+  margin-bottom: clamp(18px, 3vh, 30px);
+  text-align: center;
+}
+
+.fl-game-heading h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.85rem, 4.1vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  text-wrap: balance;
+}
+
+.fl-game-heading h1 span { color: var(--orange); }
+
+.fl-game-modes {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fl-game-mode {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 18px;
+  min-height: 88px;
+  padding: 12px 20px;
+  border: 1px solid var(--line-bright);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.fl-game-mode-host {
+  min-height: 116px;
+  padding: 16px 22px;
+  border-color: var(--orange);
+  background: linear-gradient(100deg, rgba(255,77,28,.19), rgba(255,77,28,.04) 75%), var(--panel);
+  box-shadow: inset 3px 0 0 var(--orange), 0 8px 30px rgba(255,77,28,.08);
+}
+
+.fl-game-mode-ranked { border-color: var(--line); }
+
+.fl-game-icon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.fl-game-mode-host .fl-game-icon { width: 80px; height: 80px; }
+
+.fl-game-mode-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fl-game-mode-copy strong {
+  font-size: clamp(1.15rem, 2.5vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+}
+
+.fl-game-mode-host .fl-game-mode-copy strong {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.fl-game-mode-copy > span {
+  color: var(--muted);
+  font-size: .88rem;
+  line-height: 1.35;
+}
+
+.fl-game-arrow {
+  width: 9px;
+  height: 9px;
+  border-top: 2px solid var(--muted);
+  border-right: 2px solid var(--muted);
+  transform: rotate(45deg);
+  justify-self: center;
+}
+
+.fl-game-mode-host .fl-game-arrow { border-color: var(--orange); }
+
+@media (hover: hover) {
+  .fl-game-mode:hover {
+    background: var(--panel-strong);
+    border-color: var(--orange);
+    transform: translateY(-1px);
+  }
+  .fl-game-mode-host:hover {
+    background: linear-gradient(100deg, rgba(255,77,28,.28), rgba(255,77,28,.07)), var(--panel-strong);
+  }
+}
+
+.fl-game-mode:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+/* Keep every existing footer link. Remove the duplicate brand block
+   and arrange link groups horizontally instead of tall columns. */
+body:has(.fl-game-home) .site-footer {
+  margin-top: 0;
+  padding-bottom: 0;
+  background: var(--bg);
+}
+
+body:has(.fl-game-home) .site-footer::before { display: none; }
+body:has(.fl-game-home) .site-footer-inner {
+  display: block;
+  padding-block: 12px;
+}
+body:has(.fl-game-home) .site-footer-brand { display: none; }
+body:has(.fl-game-home) .site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+}
+body:has(.fl-game-home) .site-footer-link-group {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+body:has(.fl-game-home) .site-footer-link-group span { margin: 0; }
+body:has(.fl-game-home) .site-footer-link-group a { font-size: .73rem; }
+body:has(.fl-game-home) .site-footer-bottom {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  padding-block: 9px;
+  text-align: center;
+  font-size: .72rem;
+}
+
+@media (max-width: 760px) {
+  .fl-game-home { padding: 24px 14px; }
+  .fl-game-menu { width: min(100%, 460px); }
+  .fl-game-mode { min-height: 70px; padding: 9px 14px; gap: 12px; }
+  .fl-game-mode-host { min-height: 90px; padding: 12px 14px; }
+  .fl-game-icon { width: 48px; height: 48px; }
+  .fl-game-mode-host .fl-game-icon { width: 64px; height: 64px; }
+  .fl-game-mode-copy > span { font-size: .8rem; }
+  body:has(.fl-game-home) .site-footer-links { gap: 8px; }
+  body:has(.fl-game-home) .site-footer-link-group { gap: 4px 9px; }
+}
+
+@media (max-height: 700px) {
+  .fl-game-home { padding-block: 12px; }
+  .fl-game-heading { margin-bottom: 14px; }
+  .fl-game-mode { min-height: 68px; padding-block: 8px; }
+  .fl-game-mode-host { min-height: 88px; padding-block: 10px; }
+  .fl-game-icon { width: 48px; height: 48px; }
+  .fl-game-mode-host .fl-game-icon { width: 64px; height: 64px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-game-mode { transition: none; }
+  .fl-game-mode:hover { transform: none; }
+}
+
+/* =========================================================
+   HOME — ANIMATED WAVE BACKGROUND
+   ========================================================= */
+.fl-game-home {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Both layers are decorative, click-through, and behind the menu. */
+.fl-game-home::before,
+.fl-game-home::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: linear-gradient(115deg,
+    var(--orange) 0%, var(--orange) 19%, var(--green) 48%,
+    var(--green) 70%, var(--orange) 100%);
+  background-size: 240% 100%;
+  background-position: 0% 50%;
+  animation: fl-wave-color 28s ease-in-out infinite alternate;
+}
+
+/* Soft wash fading toward the center keeps the game menu legible. */
+.fl-game-home::before {
+  opacity: .11;
+  mask-image: radial-gradient(ellipse at center, transparent 14%, #000 100%);
+}
+
+/* Repeating, seamless sine-like contours. The moving color is visible
+   only through the thin curves, not over the entire screen. */
+.fl-game-home::after {
+  opacity: .27;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 144'%3E%3Cg fill='none' stroke='white' stroke-width='1.1'%3E%3Cpath d='M-180 0 Q-90 -44 0 0 T180 0 T360 0 T540 0 M-180 24 Q-90 -20 0 24 T180 24 T360 24 T540 24 M-180 48 Q-90 4 0 48 T180 48 T360 48 T540 48 M-180 72 Q-90 28 0 72 T180 72 T360 72 T540 72 M-180 96 Q-90 52 0 96 T180 96 T360 96 T540 96 M-180 120 Q-90 76 0 120 T180 120 T360 120 T540 120 M-180 144 Q-90 100 0 144 T180 144 T360 144 T540 144 M-180 168 Q-90 124 0 168 T180 168 T360 168 T540 168'/%3E%3C/g%3E%3C/svg%3E");
+  mask-size: 360px 144px;
+  mask-repeat: repeat;
+  animation: fl-wave-color 28s ease-in-out infinite alternate,
+             fl-wave-drift 42s linear infinite;
+}
+
+@keyframes fl-wave-color {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+@keyframes fl-wave-drift {
+  from { mask-position: 0 0; }
+  to   { mask-position: 360px 144px; }
+}
+
+.fl-game-menu { position: relative; z-index: 1; }
+.fl-game-mode { background: var(--panel-strong); }
+.fl-game-mode-host {
+  background: linear-gradient(100deg, rgba(255,77,28,.19), rgba(255,77,28,.04) 75%), var(--panel-strong);
+}
+
+@media (max-width: 760px) {
+  .fl-game-home { padding-bottom: calc(102px + env(safe-area-inset-bottom)); }
+  .fl-game-home::after { opacity: .20; }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .fl-game-home { padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fl-game-home::before,
+  .fl-game-home::after {
+    animation: none;
+    background-position: 45% 50%;
+  }
+}
+
+/* =========================================================
+   HOME — FIRST-VIEWPORT FOOTER FIX
+   ========================================================= */
+/* Do not rely on the exact DOM nesting inside Next.js layouts. */
+body:has(.fl-game-home) .fl-site-first-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-shrink: 0;
+}
+
+body:has(.fl-game-home) .fl-site-first-screen .page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+/* Fallback if the existing root layout has not been replaced.
+   The entire game menu alone occupies at least one viewport, so
+   the footer cannot appear at the initial scroll position. */
+body:has(.fl-game-home):not(:has(.fl-site-first-screen .fl-game-home)) .fl-game-home {
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: start;
+}
+
+/* Preserve natural scrolling to all legal links. */
+body:has(.fl-game-home) .site-footer {
+  position: relative;
+  margin-top: 0;
+}
+
+/* Homepage lobby icons: mirror the battle tabs' full-bleed crop.
+   Keep the existing grid slot, but use a smaller visible tile. */
+.fl-game-home .fl-game-icon-frame {
+  display: grid;
+  place-items: center;
+}
+
+.fl-game-home .fl-game-icon-crop {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 84%;
+  height: 84%;
+  overflow: hidden;
+  border-radius: 30%;
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(255, 77, 28, 0.22),
+              0 0 16px rgba(255, 77, 28, 0.10);
+}
+
+.fl-game-home .fl-game-icon-crop img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: cover;
+  transform-origin: center;
+  pointer-events: none;
+  user-select: none;
+}
+
+.fl-game-home .fl-game-icon-crop-private img {
+  transform: scale(1.24);
+}
+
+.fl-game-home .fl-game-icon-crop-join img {
+  transform: scale(1.16);
+}
+/* =========================================================
+   BATTLE HUB — game menu, scoped to /battles
+   Reuses the V6 first-viewport and animated wave styles.
+   ========================================================= */
+.fl-battle-hub.fl-game-home {
+  padding: clamp(18px, 4vh, 44px) 20px;
+}
+.fl-hub-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 960px);
+  min-width: 0;
+}
+.fl-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.fl-hub-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+}
+.fl-hub-header h1 span { color: var(--orange); }
+.fl-hub-back, .fl-hub-sample-link, .fl-hub-leaderboard {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fl-hub-back:hover, .fl-hub-sample-link:hover, .fl-hub-leaderboard:hover { color: var(--text); }
+.fl-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 14px;
+}
+.fl-hub-modes { display: grid; gap: 10px; min-width: 0; }
+.fl-battle-hub .fl-hub-mode {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 10px;
+  gap: 12px;
+  min-width: 0;
+  min-height: 80px;
+  padding: 12px 14px;
+  align-items: center;
+  justify-content: stretch;
+  text-align: left;
+  color: var(--text);
+  border: 1px solid var(--line-bright);
+  background: var(--panel-strong);
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: inherit;
+  box-shadow: none;
+}
+.fl-battle-hub .fl-hub-mode-active {
+  border-color: var(--orange);
+  background: linear-gradient(100deg, rgba(255,77,28,.19), rgba(255,77,28,.04) 75%), var(--panel-strong);
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+.fl-hub-mode-active .fl-game-arrow { border-color: var(--orange); }
+.fl-hub-mode-copy { display: grid; min-width: 0; gap: 4px; }
+.fl-hub-mode-copy strong { font-size: 1.12rem; line-height: 1.2; letter-spacing: -.035em; font-weight: 800; }
+.fl-hub-mode-copy small { color: var(--muted); font-size: .75rem; line-height: 1.3; font-weight: 500; }
+.fl-hub-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(255,77,28,.22), 0 0 16px rgba(255,77,28,.10);
+}
+.fl-hub-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fl-hub-icon-private img, .fl-hub-icon-ranked img { transform: scale(1.24); }
+.fl-hub-icon-join img { transform: scale(1.16); }
+.fl-hub-sample-link { justify-self: center; padding: 4px 0; }
+.fl-hub-panel {
+  min-width: 0;
+  min-height: 292px;
+  padding: clamp(16px, 2.5vw, 26px);
+  border-radius: 12px;
+  border: 1px solid var(--line-bright);
+  background: var(--panel-strong);
+}
+.fl-hub-form { display: grid; gap: 15px; min-width: 0; }
+.fl-hub-form h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.12; }
+.fl-hub-description { margin: -7px 0 2px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.fl-hub-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.fl-hub-fields, .fl-hub-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fl-hub-field { display: grid; min-width: 0; gap: 7px; align-content: start; }
+.fl-hub-field > span, .fl-hub-choice legend { font-size: .78rem; color: var(--muted); font-weight: 700; line-height: 1.2; }
+.fl-hub-choice legend { padding: 0; margin: 0 0 7px; }
+.fl-battle-hub .fl-hub-field input, .fl-battle-hub .fl-hub-field select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px;
+  font: inherit; font-size: .95rem; color: var(--text); color-scheme: dark;
+  background: #0a0a0a; border: 1px solid var(--line-bright); border-radius: 8px;
+}
+.fl-hub-field input::placeholder { color: var(--muted); }
+.fl-hub-segments { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+.fl-battle-hub .fl-hub-segments button {
+  min-width: 0; min-height: 44px; padding: 7px 5px; font-family: inherit;
+  font-size: .78rem; font-weight: 700; text-transform: none; letter-spacing: normal;
+  color: var(--muted); background: #0a0a0a; border: 1px solid var(--line-bright);
+}
+.fl-battle-hub .fl-hub-segments button[aria-pressed="true"] { color: var(--text); border-color: var(--orange); background: rgba(255,77,28,.13); }
+.fl-hub-upload { grid-column: 1 / -1; }
+.fl-hub-upload small { color: var(--muted); overflow-wrap: anywhere; }
+.fl-battle-hub .fl-hub-primary {
+  width: 100%; min-height: 46px; margin-top: 2px; font-family: inherit;
+  font-size: .95rem; font-weight: 800; text-transform: none; letter-spacing: 0;
+}
+.fl-hub-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.fl-hub-stats > div { display: grid; gap: 4px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 8px; background: #0a0a0a; text-align: center; }
+.fl-hub-stats strong { font-size: clamp(.95rem,2vw,1.3rem); font-weight: 800; }
+.fl-hub-stats span { color: var(--muted); font-size: .72rem; }
+.fl-hub-leaderboard { justify-self: center; }
+.fl-hub-error { margin-bottom: 14px; color: #ffd4ca; border: 1px solid var(--orange); border-radius: 8px; padding: 10px; font-size: .85rem; overflow-wrap: anywhere; }
+.fl-battle-hub :is(button,a,input,select):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .fl-battle-hub.fl-game-home { padding: 14px 12px calc(94px + env(safe-area-inset-bottom)); place-items: start center; }
+  .fl-hub-shell { width: min(100%, 500px); }
+  .fl-hub-header { margin-bottom: 10px; }
+  .fl-hub-header h1 { font-size: 1.9rem; }
+  .fl-hub-grid { grid-template-columns: 1fr; gap: 10px; }
+  .fl-hub-modes { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .fl-battle-hub .fl-hub-mode { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 74px; padding: 7px 4px; gap: 5px; }
+  .fl-hub-mode-copy strong { font-size: .76rem; }
+  .fl-hub-mode-copy small, .fl-hub-mode .fl-game-arrow { display: none; }
+  .fl-hub-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .fl-hub-sample-link { grid-column: 1 / -1; padding: 0; font-size: .72rem; }
+  .fl-hub-panel { min-height: 0; padding: 14px; }
+  .fl-hub-form { gap: 12px; }
+  .fl-hub-fields { gap: 10px; }
+  .fl-hub-form h2 { font-size: 1.5rem; }
+  .fl-hub-description { font-size: .78rem; }
+  .fl-battle-hub .fl-hub-field input, .fl-battle-hub .fl-hub-field select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-battle-hub button { transition: none !important; transform: none !important; }
+}
+
+/* FLBattles V8 — in-battle refresh. Append after V7 globals.css. */
+.fl-session-page.fl-game-home {
+  place-items: start center;
+  padding: clamp(14px, 2.7vh, 30px) 20px 28px;
+  min-width: 0;
+  overflow: clip;
+}
+.fl-session-page.fl-game-home::before { opacity: .075; }
+.fl-session-page.fl-game-home::after { opacity: .14; }
+.fl-session-page:has(.fl-session-production)::before,
+.fl-session-page:has(.fl-session-voting)::before { opacity: .045; }
+.fl-session-page:has(.fl-session-production)::after,
+.fl-session-page:has(.fl-session-voting)::after { opacity: .085; animation-play-state: paused; }
+.fl-session-page .fl-session-card {
+  position: relative; z-index: 1; width: min(100%, 1160px); min-width: 0;
+  margin: 0 auto; border: 1px solid var(--line-bright); border-radius: 14px;
+  background: var(--panel-strong); box-shadow: 0 18px 60px rgba(0,0,0,.25);
+}
+.fl-session-page .fl-session-card::before { display: none; }
+.fl-session-card :is(button,a,input,summary):focus-visible,
+.fl-session-queue :is(button,a,input,select):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.fl-session-card :is(button.btn-primary,button.btn-secondary,a.btn-primary,a.btn-secondary),
+.fl-session-queue :is(button.btn-primary,button.btn-secondary) {
+  font-family: inherit; font-size: .83rem; font-weight: 800; letter-spacing: 0;
+  text-transform: none;
+}
+.fl-session-card .battle-lobby-hero {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(240px, .65fr);
+  align-items: center; gap: 14px; padding: 16px 20px;
+  background: linear-gradient(110deg,rgba(255,77,28,.10),transparent 60%);
+}
+.fl-session-card .battle-lobby-hero-topline { margin-bottom: 8px !important; }
+.fl-session-card .battle-lobby-mode-pill { border-radius: 6px; min-height: 24px; font-size: .65rem; letter-spacing: .06em; }
+.fl-session-title-row { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.fl-session-title-row .fl-hub-icon { flex-shrink: 0; }
+.fl-session-card .battle-lobby-title { font-size: clamp(1.65rem,3vw,2.5rem); line-height: 1.05; }
+.fl-session-card .battle-lobby-hero-side { display: grid; gap: 7px; justify-items: end; }
+.fl-session-card .battle-lobby-id-card { display: grid; gap: 6px; border: 0; padding: 0; background: none; box-shadow: none; width: min(100%, 360px); }
+.fl-session-card .fl-session-invite { width: 100%; min-height: 44px; }
+.fl-session-invite img,.fl-session-queue .battle-queue-action-row img { width: 26px; height: 26px; border-radius: 8px; object-fit: cover; }
+.fl-session-feedback { font-size: .75rem; color: var(--green); }
+.fl-session-feedback:empty { display: none; }
+.fl-session-id { font-size: .73rem; color: var(--muted); }
+.fl-session-id summary { cursor: pointer; width: fit-content; padding: 3px 0; }
+.fl-session-id code { font-size: .72rem; margin: 4px 0; overflow-wrap: anywhere; }
+.fl-session-invite-url { width: 100%; min-width: 0; font: inherit; font-size: .78rem; padding: 8px; background: #090909; color: var(--text); border: 1px solid var(--line-bright); border-radius: 6px; }
+.fl-session-card .battle-lobby-report-links { margin: 0; gap: 10px; }
+.fl-session-card .leave-btn { margin: 0 !important; min-height: 34px; width: fit-content; padding: 7px 12px; color: var(--muted); font-size: .75rem; }
+.fl-session-card .battle-lobby-status-box { border: 0; background: none; padding: 14px 20px 20px !important; margin: 0 !important; }
+.fl-session-card .battle-lobby-status-title { margin: 0 !important; font-size: 1.25rem !important; letter-spacing: -.035em; }
+.fl-session-card .battle-lobby-top-timer { background: #090909; border-radius: 9px; }
+.fl-session-card .battle-lobby-top-timer strong { font-variant-numeric: tabular-nums; }
+.fl-session-card .fl-session-stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(0,1fr)); gap: 8px !important; margin-top: 10px !important; }
+.fl-session-card .battle-lobby-stat-card { min-height: 0 !important; padding: 10px 12px !important; background: #0b0b0b; border-radius: 9px; }
+.fl-session-card .battle-lobby-stat-label, .fl-session-card .battle-lobby-section-label { font-size: .7rem; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.fl-session-card .battle-lobby-stat-value { font-size: 1.3rem !important; margin-top: 5px !important; }
+.fl-session-card .battle-lobby-live-area { gap: 12px; margin-top: 12px; }
+.fl-session-card .battle-lobby-live-main { min-width: 0; gap: 10px; }
+.fl-session-card :is(.battle-lobby-player-list-card,.battle-lobby-matchmaking-card,.battle-chat-card,.battle-production-panel,.battle-sample-card,.battle-upload-card,.battle-custom-start-card,.battle-lobby-mini-queue-box) {
+  border: 1px solid var(--line); border-radius: 10px; background: #0d0d0d; box-shadow: none; min-width: 0;
+}
+.fl-session-card .battle-lobby-player-list-card { padding: 12px !important; }
+.fl-session-card .battle-lobby-player-chip-row { gap: 6px; margin-top: 8px; }
+.fl-session-card .battle-lobby-player-chip { min-width: 0; max-width: 100%; border-radius: 7px; padding: 6px 8px; min-height: 32px; }
+.fl-session-card .battle-lobby-player-name { min-width: 0; overflow-wrap: anywhere; font-size: .85rem; }
+.fl-session-host-mark { font-size: .68rem; font-weight: 800; color: var(--orange); }
+.fl-session-card .battle-lobby-matchmaking-card { margin: 0 !important; padding: 12px !important; }
+.fl-session-card .battle-lobby-matchmaking-title { font-size: 1.2rem; line-height: 1.2; margin-top: 6px; }
+.fl-session-card .battle-lobby-mini-queue-box { min-width: 80px; padding: 8px 10px; }
+.fl-session-card .battle-lobby-matchmaking-footnote { font-size: .8rem; margin-top: 10px; }
+.fl-session-card .battle-custom-start-card { border: 0; padding: 0; background: transparent; margin-top: 10px; }
+.fl-session-card .battle-custom-start-card button { width: 100%; min-height: 44px; }
+.fl-session-card .battle-custom-start-card p { font-size: .75rem; }
+.fl-session-card .battle-chat-card { min-height: 200px; }
+.fl-session-card .battle-chat-title { margin-top: 0 !important; }
+.fl-session-card .battle-chat-message-list { min-height: 70px; }
+.fl-session-card .battle-production-panel-inline .battle-production-description { display: block !important; margin: 5px 0 0; font-size: .78rem; color: var(--muted); }
+.fl-session-card .battle-production-panel-inline .battle-production-title { margin-top: 0 !important; }
+.fl-session-card .battle-production-panel-inline .battle-production-grid { gap: 10px !important; }
+.fl-session-card .battle-production-panel-inline .battle-sample-card,
+.fl-session-card .battle-production-panel-inline .battle-upload-card { background: #121212; }
+.fl-session-card .battle-production-panel-inline .battle-file-input-wrap input { max-width: 100%; }
+.fl-session-card .battle-voting-panel { margin: 0 20px 20px !important; border-radius: 10px; background: #0c0c0c !important; box-shadow: none !important; }
+.fl-session-vote-title { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; }
+.fl-session-card .battle-voting-panel .results-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 0; margin: 0; }
+.fl-session-card .battle-voting-panel .sample-box { min-width: 0; margin: 0 !important; border-style: solid; border-radius: 9px; background: #121212; }
+.fl-session-card .battle-voting-panel .sample-box h3 { overflow-wrap: anywhere; font-size: .95rem; }
+.fl-session-card .battle-voting-panel audio { max-width: 100%; }
+/* Result summary: mode-specific replay first, then podium, playback and achievements. */
+.fl-session-results .battle-results-hero { gap: 16px; padding: 20px; align-items: start; background: linear-gradient(110deg,rgba(255,77,28,.12),transparent 65%); }
+.fl-session-results .battle-results-hero h2 { font-size: clamp(2rem,4vw,3rem); margin: 0; line-height: 1; }
+.fl-session-results .battle-results-hero p { font-size: .9rem; line-height: 1.45; margin-top: 10px; }
+.fl-session-results .battle-results-mode-pill { border-radius: 6px; }
+.fl-session-results .battle-results-summary-card { border-radius: 8px; padding: 10px; min-height: 0; background: #0b0b0b; min-width: 0; }
+.fl-session-results .battle-results-summary-card strong { overflow-wrap: anywhere; font-size: 1.05rem; }
+.fl-results-actions { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); gap: 8px; margin-top: 10px; }
+.fl-results-actions :is(a,button) { min-height: 44px; padding: 8px; text-align: center; }
+.fl-session-results :is(.battle-podium-section,.battle-results-track-section) { padding: 16px 20px; }
+.fl-session-results .battle-results-section-header { margin-bottom: 12px; }
+.fl-session-results .battle-results-section-header h3 { margin: 0; font-size: 1.18rem; }
+.fl-session-results .battle-podium-grid { gap: 9px; align-items: stretch; }
+.fl-session-results .podium-card { min-height: 0; padding: 14px; border-radius: 10px; background: #111; }
+.fl-session-results .podium-card::before { display: none; }
+.fl-session-results .podium-card-first { border-color: rgba(246,198,91,.55); background: linear-gradient(145deg,rgba(246,198,91,.13),transparent 80%),#111; }
+.fl-session-results .podium-name-row { flex-wrap: wrap; gap: 6px; }
+.fl-session-results .podium-name-row h4 { overflow-wrap: anywhere; min-width: 0; }
+.fl-session-results .battle-results-track-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.fl-session-results .battle-result-track-card { border-radius: 10px; min-width: 0; padding: 12px; background: #111; }
+.fl-session-results .battle-result-track-card-winner { border-color: rgba(246,198,91,.45); }
+.fl-session-results .battle-result-rank-block { min-width: 0; }
+.fl-session-results .battle-result-rank-block h4 { overflow-wrap: anywhere; }
+.fl-session-results .battle-result-audio-player { width: 100%; min-width: 0; }
+.fl-result-trophy { width: 26px; height: 26px; object-fit: cover; border-radius: 7px; }
+.fl-session-queue { padding: 18px; border-radius: 12px; background: var(--panel-strong); }
+.fl-session-queue .battle-queue-action-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.fl-session-queue .battle-queue-action-row button { min-height: 50px; padding: 8px; }
+.fl-session-queue .custom-lobby-builder { border-radius: 10px; }
+@media (min-width: 1000px) {
+  .fl-session-card .battle-lobby-live-area-with-chat { grid-template-columns: minmax(0,1.65fr) minmax(270px,1fr); }
+  .fl-session-card .battle-lobby-live-area-production.battle-lobby-live-area-with-chat { grid-template-columns: minmax(0,2.3fr) minmax(260px,1fr); }
+  .fl-session-card .battle-production-panel-inline .battle-production-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 999px) {
+  .fl-session-card .battle-lobby-live-area-with-chat { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .fl-session-page.fl-game-home { padding: 12px 10px calc(96px + env(safe-area-inset-bottom)); }
+  .fl-session-card .battle-lobby-hero, .fl-session-results .battle-results-hero { grid-template-columns: 1fr; padding: 14px; gap: 10px; }
+  .fl-session-card .battle-lobby-hero-side { justify-items: stretch; }
+  .fl-session-card .battle-lobby-id-card { width: 100%; }
+  .fl-session-card .battle-lobby-status-box { padding: 12px !important; }
+  .fl-session-card .battle-lobby-top-timer { min-width: 90px !important; }
+  .fl-session-card .battle-lobby-stat-card { padding: 8px !important; }
+  .fl-session-card .battle-lobby-stat-value { font-size: 1.1rem !important; }
+  .fl-session-card .battle-voting-panel { margin: 0 12px 12px !important; padding: 10px !important; }
+  .fl-session-card .battle-voting-panel .results-list, .fl-session-results .battle-results-track-list { grid-template-columns: 1fr; }
+  .fl-session-results :is(.battle-podium-section,.battle-results-track-section) { padding: 12px; }
+  .fl-session-results .battle-podium-grid { grid-template-columns: 1fr; }
+  .fl-session-results .podium-card-first { order: -1; }
+  .fl-session-queue .battle-queue-action-row { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-session-page::before,.fl-session-page::after { animation: none !important; }
+  .fl-session-card button,.fl-session-queue button { transition: none !important; transform: none !important; }
+}
+/* Override earlier mobile-only legacy rules for these two routes only. */
+@media (max-width: 760px) {
+  .fl-session-page .fl-session-card { width: 100% !important; margin: 0 auto !important; }
+  .fl-session-card .battle-lobby-title { font-size: clamp(1.55rem,6vw,2.1rem) !important; line-height: 1.08 !important; }
+  .fl-session-card .battle-production-title { font-size: 1.2rem !important; line-height: 1.2 !important; }
+  .fl-session-card .fl-session-stats { grid-template-columns: repeat(auto-fit,minmax(0,1fr)) !important; }
+  .fl-session-card .battle-lobby-status-heading-row { display: flex !important; flex-wrap: wrap; }
+  .fl-session-card .battle-lobby-report-links { flex-wrap: wrap; }
+  .fl-session-results .battle-results-hero h2 { font-size: 2rem !important; line-height: 1.08 !important; }
+  .fl-session-results .battle-results-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 5px; }
+  .fl-session-results .battle-results-summary-card { padding: 7px; }
+  .fl-session-results .battle-results-summary-card strong { font-size: .9rem; }
+  .fl-session-results .battle-results-summary-card span { font-size: .6rem; }
+}
+/* Final density pass: result stats side-by-side; a smaller production header. */
+.fl-session-results .battle-results-summary-grid { grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 6px; }
+.fl-session-results .battle-results-summary-card span { font-size: .64rem; letter-spacing: .04em; }
+.fl-session-results .podium-name-row { margin-top: 12px; }
+.fl-session-results .podium-name-row h4 { font-size: clamp(1.15rem,2.2vw,1.65rem); }
+.fl-session-results .battle-result-audio-player,.fl-session-card .battle-voting-panel audio { color-scheme: dark; }
+.fl-session-production .battle-lobby-hero,.fl-session-voting .battle-lobby-hero { padding-block: 12px; }
+@media (min-width: 1000px) and (max-height: 800px) {
+  .fl-session-page.fl-game-home { padding-block: 12px; }
+  .fl-session-card .battle-lobby-hero { padding-block: 10px; }
+  .fl-session-card .battle-lobby-status-box { padding-block: 10px !important; }
+  .fl-session-card .battle-lobby-player-list-card { padding: 8px 12px !important; }
+  .fl-session-card .battle-lobby-live-area { margin-top: 8px; }
+  .fl-session-card .battle-production-panel-inline { padding: 9px !important; }
+}
+/* V9: shared icon crop, sign-in gate, and prominent voting action. */
+.fl-session-card .fl-session-invite .fl-session-invite-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: none;
+}
+.fl-session-card .fl-session-invite .fl-session-invite-icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  transform: scale(1.16);
+}
+.fl-session-page .fl-session-auth {
+  width: min(100%, 420px);
+  padding: 28px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+  margin: auto;
+}
+.fl-session-auth h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); }
+.fl-session-auth p { margin: 0 0 6px; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.fl-session-auth :is(a,button) { width: 100%; min-height: 44px; }
+.fl-session-card .battle-voting-panel .fl-session-vote-button {
+  width: 100%; min-height: 46px; margin-top: 10px;
+  font-size: .95rem; font-weight: 800;
+  background: var(--orange); border-color: var(--orange); color: #050505;
+}
+.fl-session-card .battle-voting-panel .fl-session-vote-button:disabled:not(.fl-session-vote-selected) {
+  background: #242424; border-color: var(--line); color: var(--muted); box-shadow: none;
+}
+.fl-session-card .battle-voting-panel .fl-session-vote-selected:disabled {
+  background: rgba(140,255,107,.12); border-color: rgba(140,255,107,.45);
+  color: var(--green); opacity: 1; box-shadow: none;
+}
+.fl-session-end-controls { margin: 10px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fl-session-card .fl-session-end-battle { border-color: rgba(255,77,28,.5); color: var(--orange); min-height: 38px; }
+
+
+/* =========================================================
+   FLBATTLES / EMBER BUTTON SYSTEM (V10)
+   Append once, at the VERY END of app/globals.css (after V9).
+   Skin only: no layout, auth, RPC or battle-rule changes.
+   ========================================================= */
+:root {
+  --ember-primary-bg: linear-gradient(110deg, #39190e, #19110e);
+  --ember-primary-hover: linear-gradient(110deg, #582510, #2b160e);
+  --ember-primary-border: #ad4826;
+  --ember-primary-hover-border: #ff7545;
+  --ember-primary-glow: 0 0 22px #ff4d1c25, inset 0 0 12px #ff4d1c0d;
+  --ember-neutral-bg: #151515;
+  --ember-neutral-hover: #242424;
+  --ember-neutral-border: #404040;
+  --ember-success-bg: linear-gradient(110deg, #1b3015, #101910);
+  --ember-success-border: #547b42;
+  --ember-danger-bg: #201012;
+  --ember-danger-border: #703035;
+  --ember-danger-text: #f87171;
+  --ember-competitive-bg: linear-gradient(110deg, #292014, #17140e);
+  --ember-competitive-border: #92713c;
+}
+
+/* Shared action classes, including legacy download and submit actions.
+   Explicitly exclude the active upload progress control: its existing
+   fill, label and green progress track must remain functional. */
+html body :where(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button,
+  .fl-session-vote-button, .fl-session-end-battle, .leave-btn,
+  .battle-chat-form button, .leaderboard-search button,
+  .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button,
+  .custom-lobby-create-button):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-neutral-bg);
+  --ember-hover-bg: var(--ember-neutral-hover);
+  --ember-border: var(--ember-neutral-border);
+  --ember-hover-border: #898989;
+  --ember-ink: var(--text, #f4f1e8);
+  --ember-hover-shadow: 0 0 14px #ffffff0b;
+}
+html body :is(.btn-primary, .battle-custom-submit, .custom-lobby-create-button,
+  .fl-session-vote-button, .leaderboard-enter-battle-button):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-primary-bg);
+  --ember-hover-bg: var(--ember-primary-hover);
+  --ember-border: var(--ember-primary-border);
+  --ember-hover-border: var(--ember-primary-hover-border);
+  --ember-ink: #f4f1e8;
+  --ember-hover-shadow: var(--ember-primary-glow);
+}
+/* Inviting and downloading are neutral supporting actions; on the
+   waiting room they retain their existing full width and icon. */
+html body :is(.fl-session-invite, .battle-sample-download-button):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-neutral-bg);
+  --ember-hover-bg: var(--ember-neutral-hover);
+  --ember-border: var(--ember-neutral-border);
+  --ember-hover-border: #898989;
+  --ember-ink: #f4f1e8;
+  --ember-hover-shadow: 0 0 14px #ffffff0b;
+}
+/* Optional class for explicitly competitive actions; existing rank pills
+   and achievement colors are deliberately left alone. */
+html body :is(.btn-ranked, .season-banner-button, .leaderboard-enter-battle-button):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-competitive-bg);
+  --ember-hover-bg: linear-gradient(110deg, #3b2b15, #20190f);
+  --ember-border: var(--ember-competitive-border);
+  --ember-hover-border: var(--gold, #f6c65b);
+  --ember-ink: var(--gold, #f6c65b);
+  --ember-hover-shadow: 0 0 18px #f6c65b20;
+}
+html body :is(.btn-danger, .leave-btn, .fl-session-end-battle):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-danger-bg);
+  --ember-hover-bg: #301517;
+  --ember-border: var(--ember-danger-border);
+  --ember-hover-border: #d66a6a;
+  --ember-ink: var(--ember-danger-text);
+  --ember-hover-shadow: 0 0 18px #f8717119;
+}
+html body :is(.btn-success, .fl-session-vote-selected):not(.battle-upload-button-progress-active) {
+  --ember-bg: var(--ember-success-bg);
+  --ember-hover-bg: var(--ember-success-bg);
+  --ember-border: var(--ember-success-border);
+  --ember-hover-border: var(--green, #8cff6b);
+  --ember-ink: var(--green, #8cff6b);
+  --ember-hover-shadow: 0 0 20px #8cff6b18;
+}
+/* The repeated specificity and !important are intentional: previous
+   generations of globals.css set these properties with !important.
+   Do not change width, padding, display or alignment of existing actions. */
+html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+  .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+  .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original) {
+  background: var(--ember-bg) !important;
+  border: 1px solid var(--ember-border) !important;
+  color: var(--ember-ink) !important;
+  box-shadow: inset 0 1px 0 #ffffff0b !important;
+  border-radius: 10px !important;
+  font-family: var(--font-manrope, Inter), system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  letter-spacing: -0.015em !important;
+  filter: none !important;
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, transform .16s ease, color .2s ease !important;
+}
+html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+  .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+  .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original):not(:disabled):not([aria-disabled="true"]):hover {
+  background: var(--ember-hover-bg) !important;
+  border-color: var(--ember-hover-border) !important;
+  color: var(--ember-ink) !important;
+  box-shadow: var(--ember-hover-shadow) !important;
+  transform: translateY(-1px) !important;
+  filter: none !important;
+}
+html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+  .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+  .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original):not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(.98) !important;
+}
+html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+  .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+  .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original):focus-visible {
+  outline: 2px solid #f4f1e8 !important;
+  outline-offset: 3px !important;
+}
+html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+  .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+  .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+  .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+  .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original):is(:disabled,[aria-disabled="true"]):not(.fl-session-vote-selected):not(.btn-success) {
+  background: #191919 !important;
+  border-color: #343434 !important;
+  color: #94948c !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  cursor: not-allowed !important;
+}
+/* V9 voting: keep the action visually prominent, not solid orange. */
+html body .fl-session-card .battle-voting-panel .fl-session-vote-button {
+  min-height: 46px;
+  width: 100%;
+  font-size: .95rem !important;
+  font-weight: 800 !important;
+}
+html body .fl-session-card .battle-voting-panel .fl-session-vote-selected:disabled,
+html body .btn-success:disabled {
+  background: var(--ember-success-bg) !important;
+  border-color: var(--ember-success-border) !important;
+  color: var(--green, #8cff6b) !important;
+  opacity: 1 !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+/* Upload retains its original animated progress bar while uploading.
+   Only after completion do we replace the fill with the success skin. */
+html body .battle-upload-button.battle-upload-button-progress-complete:disabled {
+  background: var(--ember-success-bg) !important;
+  border-color: var(--ember-success-border) !important;
+  color: var(--green, #8cff6b) !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+html body .battle-upload-button.battle-upload-button-progress-complete .battle-upload-button-progress-fill {
+  visibility: hidden;
+}
+html body .battle-upload-button.battle-upload-button-progress-complete::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: var(--green, #8cff6b);
+  font-weight: 700;
+  pointer-events: none;
+}
+/* Segmented settings: a warm selected state, neutral inactive state. */
+html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button {
+  background: var(--ember-neutral-bg) !important;
+  border-color: var(--ember-neutral-border) !important;
+  color: var(--text, #f4f1e8) !important;
+  text-transform: none !important;
+  letter-spacing: -.015em !important;
+  font-family: var(--font-manrope, Inter), system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button:is([aria-pressed="true"], .custom-lobby-segment-active, .battle-app-segment-active, .battle-custom-segment-active) {
+  background: var(--ember-primary-bg) !important;
+  border-color: var(--ember-primary-hover-border) !important;
+  box-shadow: inset 0 0 0 1px #ff754525 !important;
+}
+html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button:not(:disabled):hover {
+  border-color: var(--ember-primary-hover-border) !important;
+}
+html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button:focus-visible {
+  outline: 2px solid #f4f1e8 !important;
+  outline-offset: 3px !important;
+}
+/* Keep menu tiles, chat mute toggles, audio play controls, wave animation,
+   badge/rank colors and mobile navigation independent of the button skin. */
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+    .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+    .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+    .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+    .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original),
+  html body :is(.btn-primary, .btn-secondary, .btn-danger, .btn-success, .btn-ranked,
+    .battle-custom-submit, .battle-sample-download-button, .fl-session-vote-button,
+    .fl-session-end-battle, .leave-btn, .battle-chat-form button,
+    .leaderboard-search button, .leaderboard-app-search button, .leaderboard-search-compact button,
+    .season-banner-button, .leaderboard-enter-battle-button, .custom-lobby-create-button):not(.battle-upload-button-progress-active):not(.ember-keep-original):not(:disabled):not([aria-disabled="true"]):is(:hover,:active),
+  html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button,
+  html body :is(.fl-hub-segments, .custom-lobby-segment-row, .battle-app-segment-row, .battle-custom-segment-row) button:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+/* FLBattles V11 — all-time leaderboard. Append after Ember (V10). */
+.fl-lb-page.fl-game-home { place-items: start center; padding: clamp(18px, 3vh, 32px) 20px 36px; min-width: 0; }
+.fl-lb-page.fl-game-home::before { opacity: .08; }
+.fl-lb-page.fl-game-home::after { opacity: .15; }
+.fl-lb-shell { position: relative; z-index: 1; width: min(100%, 1100px); min-width: 0; display: grid; gap: 12px; }
+.fl-lb-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 4px; }
+.fl-lb-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.fl-lb-trophy { width: 56px; height: 56px; object-fit: contain; flex: 0 0 auto; border-radius: 12px; }
+.fl-lb-heading h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.05; font-weight: 800; letter-spacing: -.055em; margin: 0; color: var(--text); }
+.fl-lb-heading p { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.fl-lb-page .fl-lb-play { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 44px; padding: 0 18px; border: 1px solid #92713c; border-radius: 10px; background: linear-gradient(110deg,#292014,#17140e); color: var(--gold); font-weight: 700; font-size: .88rem; text-decoration: none; white-space: nowrap; }
+.fl-lb-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-strong); }
+.fl-lb-stats { display: flex; gap: clamp(16px, 3vw, 36px); align-items: center; }
+.fl-lb-stats > div,.fl-lb-card-stats > div { display: grid; gap: 3px; min-width: 0; }
+.fl-lb-stats span,.fl-lb-card-stats span { color: var(--muted); font-size: .72rem; font-weight: 600; }
+.fl-lb-stats strong { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.fl-lb-stats > div:nth-child(2) strong { color: var(--green); }
+.fl-lb-search { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.fl-lb-search input { width: min(250px, 100%); min-width: 0; min-height: 42px; padding: 10px 12px; border-radius: 9px; background: #090909; border: 1px solid var(--line-bright); color: var(--text); font: inherit; font-size: .88rem; color-scheme: dark; }
+.fl-lb-page .btn-secondary { min-height: 40px; width: auto; flex-shrink: 0; font-size: .8rem; white-space: nowrap; }
+.fl-lb-podium { display: grid; grid-template-columns: 1.16fr 1fr 1fr; gap: 10px; min-width: 0; }
+.fl-lb-card { display: grid; gap: 11px; min-width: 0; padding: 15px 16px; border: 1px solid var(--line-bright); border-radius: 12px; background: var(--panel-strong); text-decoration: none; color: var(--text); transition: border-color .2s, background .2s, transform .2s; }
+.fl-lb-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+.fl-lb-card.fl-lb-champion { border-color: rgba(246,198,91,.56); background: linear-gradient(120deg,rgba(246,198,91,.13),transparent 85%), var(--panel-strong); box-shadow: inset 3px 0 0 rgba(246,198,91,.85); }
+.fl-lb-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.fl-lb-place { font-size: 1.2rem; letter-spacing: -.04em; color: var(--muted); }
+.fl-lb-champion .fl-lb-place { color: var(--gold); }
+.fl-lb-rank-pill { display: inline-flex; align-items: center; width: fit-content; border: 1px solid; border-radius: 6px; padding: 3px 7px; font-size: .67rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+.fl-lb-name { display: flex; gap: 7px; align-items: center; min-width: 0; }
+.fl-lb-name > strong { font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; min-width: 0; line-height: 1.15; }
+.fl-lb-you { color: var(--green); font-size: .66rem; font-weight: 700; white-space: nowrap; }
+.fl-lb-card-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+.fl-lb-card-stats strong { font-size: .95rem; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fl-lb-board { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-strong); overflow: hidden; }
+.fl-lb-board-top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.fl-lb-board-top h2 { margin: 0; font-size: 1rem; letter-spacing: -.02em; }
+.fl-lb-board-top > span { font-size: .76rem; color: var(--muted); }
+.fl-lb-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .86rem; }
+.fl-lb-table th,.fl-lb-table td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.fl-lb-table th { font-size: .7rem; color: var(--muted); font-weight: 700; background: #0d0d0d; }
+.fl-lb-table th:nth-child(1),.fl-lb-table td:nth-child(1) { width: 7%; text-align: left; color: var(--muted); }
+.fl-lb-table th:nth-child(2),.fl-lb-table td:nth-child(2) { width: 45%; text-align: left; }
+.fl-lb-table th:nth-child(n+3) { width: 16%; }
+.fl-lb-table td:nth-child(3) { font-weight: 800; color: var(--gold); }
+.fl-lb-table tbody tr:hover { background: rgba(255,255,255,.035); }
+.fl-lb-player { display: flex; gap: 9px; align-items: center; text-decoration: none; color: var(--text); min-width: 0; }
+.fl-lb-player-copy { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 8px; min-width: 0; }
+.fl-lb-player-name { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.fl-lb-card.fl-lb-self,.fl-lb-card.fl-lb-linked { outline: 1px solid var(--green); outline-offset: -1px; }
+.fl-lb-table .fl-lb-self,.fl-lb-table .fl-lb-linked { background: rgba(140,255,107,.065); }
+.fl-lb-pagination { display: flex; justify-content: center; gap: 14px; align-items: center; padding: 12px; }
+.fl-lb-pagination span { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.fl-lb-message { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 30px 16px; text-align: center; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-strong); color: var(--muted); }
+.fl-lb-message p { margin: 0; overflow-wrap: anywhere; }
+.fl-lb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fl-lb-page :is(a,button,input):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .fl-lb-page.fl-game-home { padding: 16px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .fl-lb-heading { gap: 8px; }
+  .fl-lb-trophy { width: 38px; height: 38px; }
+  .fl-lb-heading h1 { font-size: clamp(1.55rem, 5.6vw, 2rem); }
+  .fl-lb-heading p { font-size: .76rem; }
+  .fl-lb-page .fl-lb-play { min-height: 40px; padding: 0 10px; font-size: .76rem; gap: 5px; }
+  .fl-lb-toolbar { flex-direction: column; align-items: stretch; padding: 10px 12px; }
+  .fl-lb-stats { justify-content: space-between; gap: 8px; }
+  .fl-lb-search input { width: 100%; flex: 1; }
+  .fl-lb-podium { grid-template-columns: 1fr; gap: 7px; }
+  .fl-lb-card { grid-template-columns: minmax(0,1fr) minmax(0,1fr); padding: 10px; gap: 7px; }
+  .fl-lb-card-top { grid-column: 1/-1; }
+  .fl-lb-card-stats { border: 0; padding: 0; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+  .fl-lb-card-stats span { font-size: .61rem; }
+  .fl-lb-card-stats strong { font-size: .77rem; }
+  .fl-lb-name > strong { font-size: .9rem; }
+  .fl-lb-table th,.fl-lb-table td { padding: 8px 6px; font-size: .75rem; }
+  .fl-lb-table th:nth-child(1),.fl-lb-table td:nth-child(1) { width: 9%; }
+  .fl-lb-table th:nth-child(2),.fl-lb-table td:nth-child(2) { width: 43%; }
+  .fl-lb-table th:nth-child(n+3) { width: 16%; }
+  .fl-lb-player { gap: 5px; }
+  .fl-lb-player-copy { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .fl-lb-rank-pill { padding: 2px 5px; font-size: .6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fl-lb-page::before,.fl-lb-page::after { animation: none !important; } .fl-lb-page .fl-lb-card { transform: none; transition: none; } }
+.fl-lb-share-error { color: #f87171; font-size: .8rem; text-align: right; }
+@media (max-width: 420px) {
+  .fl-lb-table th:nth-child(1),.fl-lb-table td:nth-child(1) { width: 11%; padding-inline: 4px; font-size: .68rem; }
+  .fl-lb-table th:nth-child(2),.fl-lb-table td:nth-child(2) { width: 41%; }
+  .fl-lb-table th:nth-child(3),.fl-lb-table td:nth-child(3) { overflow-wrap: anywhere; }
+}
+/* FLBattles V12 — profile. Append after V11 and the Ember styles. */
+.fl-profile-page.fl-game-home { place-items: start center; padding: clamp(18px, 3vh, 32px) 20px 36px; min-width: 0; }
+.fl-profile-page.fl-game-home::before { opacity: .08; }
+.fl-profile-page.fl-game-home::after { opacity: .15; }
+.fl-profile-shell { position: relative; z-index: 1; width: min(100%, 1060px); min-width: 0; display: grid; gap: 16px; }
+.fl-profile-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.fl-profile-identity { display: flex; align-items: center; min-width: 0; gap: 14px; }
+.fl-profile-identity-copy { min-width: 0; }
+.fl-profile-identity-copy > span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.fl-profile-identity h1 { margin: 3px 0 0; font-size: clamp(1.85rem, 4vw, 3rem); font-weight: 800; letter-spacing: -.055em; line-height: 1.05; overflow-wrap: anywhere; }
+.fl-profile-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.fl-profile-page :is(.btn-primary,.btn-secondary,.btn-ranked) { min-height: 42px; padding: 0 15px; font-size: .84rem; width: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; white-space: nowrap; }
+.fl-profile-page .btn-ranked { border: 1px solid #92713c; border-radius: 10px; background: linear-gradient(110deg,#292014,#17140e); color: var(--gold); font-weight: 700; }
+.fl-profile-layout { display: grid; grid-template-columns: 215px minmax(0,1fr); gap: 12px; align-items: start; }
+.fl-profile-panel { background: var(--panel-strong); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.fl-profile-nav { display: grid; gap: 5px; padding: 8px; }
+.fl-profile-nav .fl-profile-nav-button { display: flex; min-width: 0; width: 100%; justify-content: space-between; gap: 8px; min-height: 46px; text-align: left; padding: 10px 12px; border: 1px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: .86rem; font-weight: 700; letter-spacing: normal; text-transform: none; border-radius: 8px !important; box-shadow: none; }
+.fl-profile-nav .fl-profile-nav-button small { color: var(--muted); font-weight: 600; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.fl-profile-nav .fl-profile-nav-button:hover { background: #1b1b1b; color: var(--text); border-color: var(--line); transform: none; }
+.fl-profile-nav .fl-profile-nav-button.is-active { background: linear-gradient(110deg,#35190f,#181310); border-color: #8a3e24; box-shadow: inset 3px 0 0 var(--orange); color: var(--text); }
+.fl-profile-nav .fl-profile-nav-button.is-active small { color: #f6a080; }
+.fl-profile-content { padding: 18px; display: grid; gap: 12px; }
+.fl-profile-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.fl-profile-section-head h2 { margin: 0; font-size: 1.4rem; letter-spacing: -.035em; font-weight: 800; }
+.fl-profile-section-head > span { font-size: .8rem; font-weight: 700; }
+.fl-profile-overview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fl-profile-tile { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; padding: 15px; background: #0e0e0e; border: 1px solid var(--line); border-radius: 10px; }
+.fl-profile-tile h3,.fl-profile-summary-row h3 { margin: 0; font-size: .92rem; font-weight: 800; color: var(--text); }
+.fl-profile-tile p,.fl-profile-summary-row p,.fl-profile-hint { margin: 0; color: var(--muted); font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.fl-profile-tile > .btn-secondary { align-self: stretch; margin-top: auto; }
+.fl-profile-badge-display { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.fl-profile-badge-display > div { min-width: 0; }
+.fl-profile-badge-display strong { font-size: 1rem; font-weight: 800; overflow-wrap: anywhere; }
+.fl-profile-badge-display p { margin-top: 4px; }
+.fl-profile-music-links { display: grid; gap: 5px; }
+.fl-profile-music-links a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--text); background: #151515; text-decoration: none; font-size: .8rem; font-weight: 600; }
+.fl-profile-music-links a:hover { border-color: var(--green); }
+.fl-profile-music-links a span { color: var(--muted); }
+.fl-profile-summary-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 10px; background: #0e0e0e; }
+.fl-profile-summary-row p { margin-top: 3px; }
+.fl-profile-play-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fl-profile-green { color: var(--green); }
+.fl-profile-badge-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.fl-profile-page .fl-profile-badge-card { display: flex; align-items: center; justify-content: flex-start; min-width: 0; min-height: 84px; padding: 11px; gap: 10px; border: 1px solid var(--line); border-radius: 10px !important; background: #151515; color: var(--text); font: inherit; text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; box-shadow: none; }
+.fl-profile-page .fl-profile-badge-card:hover:not(:disabled) { border-color: var(--orange); background: #1e1713; }
+.fl-profile-page .fl-profile-badge-card.is-selected { border-color: #547b42; background: linear-gradient(110deg,#1b3015,#101910); opacity: 1; }
+.fl-profile-page .fl-profile-badge-card.is-selected small { color: var(--green); }
+.fl-profile-page .fl-profile-badge-card.is-locked { opacity: 1; background: #0e0e0e; color: #b0b0a8; }
+.fl-profile-page .fl-profile-badge-card.is-locked small { color: var(--muted); }
+.fl-profile-badge-copy { min-width: 0; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.fl-profile-badge-copy strong { font-size: .86rem; font-weight: 800; line-height: 1.25; }
+.fl-profile-badge-copy small { font-size: .72rem; font-weight: 500; color: var(--muted); line-height: 1.4; }
+.fl-profile-rank-feature { display: flex; align-items: center; gap: 13px; padding: 15px; border-radius: 10px; border: 1px solid #92713c; background: linear-gradient(110deg,#292014,#17140e); }
+.fl-profile-rank-feature img { flex: 0 0 58px; object-fit: contain; border-radius: 10px; }
+.fl-profile-rank-feature > div { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.fl-profile-rank-feature span { color: var(--muted); font-size: .75rem; }
+.fl-profile-rank-feature strong { font-size: 1.4rem; font-weight: 800; color: var(--gold); overflow-wrap: anywhere; }
+.fl-profile-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.fl-profile-stat { background: #0e0e0e; border: 1px solid var(--line); border-radius: 10px; padding: 13px; min-width: 0; display: grid; gap: 5px; }
+.fl-profile-stat span { color: var(--muted); font-size: .77rem; }
+.fl-profile-stat strong { font-size: clamp(1.15rem, 2.4vw, 1.55rem); font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.fl-profile-stat-grid:not(.fl-profile-sample-grid) .fl-profile-stat:nth-child(-n+2) strong { color: var(--gold); }
+.fl-profile-sample-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.fl-profile-gold { color: var(--gold); }
+.fl-profile-red { color: #f87171; }
+.fl-profile-page .fl-profile-wide-action { width: 100%; }
+.fl-profile-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 10px; }
+.fl-profile-form label { display: grid; gap: 6px; min-width: 0; color: var(--muted); font-size: .8rem; font-weight: 700; }
+.fl-profile-form input { width: 100%; min-width: 0; min-height: 45px; padding: 10px 11px; border-radius: 8px; background: #090909; border: 1px solid var(--line-bright); color: var(--text); font: inherit; font-size: .88rem; }
+.fl-profile-form input::placeholder { color: #85857e; }
+.fl-profile-form > :is(button,p) { grid-column: 1/-1; }
+.fl-profile-security strong { overflow-wrap: anywhere; font-size: .95rem; }
+.fl-profile-notice { padding: 10px 13px; border-radius: 8px; font-size: .82rem; margin: 0; overflow-wrap: anywhere; }
+.fl-profile-error { background: #201012; color: #fda4af; border: 1px solid #703035; }
+.fl-profile-success { background: #142114; color: var(--green); border: 1px solid #547b42; }
+.fl-profile-message { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 28px; color: var(--muted); text-align: center; }
+.fl-profile-message h1,.fl-profile-message p { width: 100%; margin: 0; overflow-wrap: anywhere; }
+.fl-profile-page :is(a,button,input):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .fl-profile-page.fl-game-home { padding: 16px 12px calc(96px + env(safe-area-inset-bottom)); }
+  .fl-profile-shell { gap: 12px; }
+  .fl-profile-header { flex-wrap: wrap; gap: 12px; }
+  .fl-profile-identity h1 { font-size: 1.85rem; }
+  .fl-profile-actions { width: 100%; justify-content: stretch; }
+  .fl-profile-actions > a { flex: 1; }
+  .fl-profile-layout { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .fl-profile-nav { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; padding: 5px; }
+  .fl-profile-nav .fl-profile-nav-button { justify-content: center; flex-wrap: wrap; gap: 3px; font-size: .77rem; min-height: 40px; padding: 5px; text-align: center; }
+  .fl-profile-nav .fl-profile-nav-button small { font-size: .65rem; }
+  .fl-profile-nav .fl-profile-nav-button.is-active { box-shadow: inset 0 -2px 0 var(--orange); }
+  .fl-profile-content { padding: 12px; gap: 10px; }
+  .fl-profile-overview-grid,.fl-profile-badge-grid { grid-template-columns: 1fr; gap: 8px; }
+  .fl-profile-tile { padding: 12px; gap: 9px; }
+  .fl-profile-tile > .btn-secondary { align-self: flex-start; }
+  .fl-profile-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fl-profile-sample-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .fl-profile-stat { padding: 10px; }
+  .fl-profile-form { grid-template-columns: 1fr; }
+  .fl-profile-rank-feature { flex-wrap: wrap; padding: 12px; }
+  .fl-profile-summary-row { padding: 10px; }
+  .fl-profile-page :is(.btn-primary,.btn-secondary,.btn-ranked) { font-size: .78rem; padding-inline: 10px; }
+}
+@media (max-width: 360px) {
+  .fl-profile-summary-row { flex-wrap: wrap; }
+  .fl-profile-sample-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-profile-page::before,.fl-profile-page::after { animation: none !important; }
+  .fl-profile-page :is(.fl-profile-nav-button,.fl-profile-badge-card) { transition: none !important; transform: none !important; }
+}
+/* FLBattles V13 — compact community / latest winner banner.
+   Append after all previous globals.css updates. */
+.beta-banner.fl-beta-banner {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 4px 20px !important;
+  min-width: 0;
+  padding: 7px clamp(14px, 2vw, 30px) !important;
+  line-height: 1.35 !important;
+}
+.fl-beta-banner .fl-beta-community,
+.fl-beta-banner .fl-beta-winner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.fl-beta-banner .fl-beta-community {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+}
+.fl-beta-banner .beta-pill { margin: 0 !important; }
+.fl-beta-banner .fl-beta-winner {
+  flex: 0 1 auto;
+  max-width: 100%;
+  gap: 7px;
+  padding: 0;
+  font-size: inherit;
+  letter-spacing: 0;
+}
+.fl-beta-banner .fl-beta-winner img {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: 0 0 22px;
+  border-radius: 5px;
+}
+.fl-beta-banner .fl-beta-winner-label {
+  flex-shrink: 0;
+  color: var(--muted, #9a9a90);
+}
+/* A winner's name is plain text: the view does not expose a player ID. */
+.fl-beta-banner .fl-beta-winner .fl-beta-winner-name {
+  display: block;
+  min-width: 0;
+  max-width: 30ch;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--gold, #f6c65b);
+  font-weight: 800;
+}
+.fl-beta-banner .fl-beta-winner-mode {
+  flex-shrink: 0;
+  color: var(--muted, #9a9a90);
+  font-size: .76em;
+  font-weight: 600;
+}
+.fl-beta-banner .fl-beta-winner-mode::before {
+  content: "·";
+  margin-right: 6px;
+}
+@media (max-width: 600px) {
+  .beta-banner.fl-beta-banner {
+    gap: 3px 12px !important;
+    padding-block: 6px !important;
+  }
+  .fl-beta-banner .fl-beta-community { gap: 6px; }
+  .fl-beta-banner .fl-beta-winner { gap: 6px; }
+  .fl-beta-banner .fl-beta-winner img {
+    width: 18px;
+    height: 18px;
+    flex-basis: 18px;
+  }
+  .fl-beta-banner .fl-beta-winner .fl-beta-winner-name { max-width: 25ch; }
+}
+
+/* FLBattles V14 — append after existing styles.
+   Sora is supplied by next/font in app/layout.tsx via the legacy font token. */
+body :where(button, input, select, textarea) {
+  font-family: var(--font-manrope), Inter, ui-sans-serif, system-ui, sans-serif;
+}

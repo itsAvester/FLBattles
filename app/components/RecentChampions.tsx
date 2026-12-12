@@ -40,6 +40,15 @@ function getModeLabel(mode: BattleMode | null) {
   return "Battle";
 }
 
+function recentWinnersQuery(limit: number) {
+  return supabase
+    .from("live_activity_battle_winners")
+    .select("battle_id, winner_name, finished_at, battle_mode")
+    .order("finished_at", { ascending: false })
+    .order("battle_id", { ascending: false })
+    .limit(limit);
+}
+
 export default function RecentChampions() {
   const [champions, setChampions] = useState<Champion[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,11 +57,7 @@ export default function RecentChampions() {
     const loadChampions = async () => {
       setLoading(true);
 
-      const { data, error } = await supabase
-        .from("live_activity_battle_winners")
-        .select("battle_id, winner_name, finished_at, battle_mode")
-        .order("finished_at", { ascending: false })
-        .limit(12);
+      const { data, error } = await recentWinnersQuery(12);
 
       if (error) {
         console.error("Error loading recent champions:", error);
@@ -138,5 +143,73 @@ export default function RecentChampions() {
         View leaderboard →
       </a>
     </section>
+  );
+}
+
+// Compact global banner. The default RecentChampions card remains available.
+export function LatestWinner() {
+  const [winner, setWinner] = useState<Champion | null>(null);
+
+  useEffect(() => {
+    let disposed = false;
+    let requestId = 0;
+    let authRefresh: number | undefined;
+
+    async function refresh() {
+      if (disposed || document.visibilityState === "hidden") return;
+      const id = ++requestId;
+      try {
+        const { data, error } = await recentWinnersQuery(1);
+        if (disposed || id !== requestId) return;
+        if (error) {
+          setWinner(null);
+          return;
+        }
+        setWinner((data?.[0] as Champion | undefined) ?? null);
+      } catch {
+        if (!disposed && id === requestId) setWinner(null);
+      }
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refresh();
+    };
+
+    void refresh();
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      if (disposed) return;
+      // Invalidate older requests and defer work until the auth callback returns.
+      requestId += 1;
+      if (authRefresh !== undefined) window.clearTimeout(authRefresh);
+      authRefresh = window.setTimeout(() => void refresh(), 0);
+    });
+
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      if (authRefresh !== undefined) window.clearTimeout(authRefresh);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  if (!winner) return null;
+  const name = winner.winner_name?.trim() || "A producer";
+
+  return (
+    <div className="fl-beta-winner" aria-live="polite">
+      <img src="/icons/battle-ranked.png" alt="" width={22} height={22} />
+      <span className="fl-beta-winner-label">Latest winner:</span>
+      <strong className="fl-beta-winner-name" title={name}>{name}</strong>
+      {winner.battle_mode && (
+        <span className={`fl-beta-winner-mode fl-beta-winner-mode-${winner.battle_mode}`}>
+          {getModeLabel(winner.battle_mode)}
+        </span>
+      )}
+    </div>
   );
 }

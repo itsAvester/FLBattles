@@ -24,5 +24,9 @@ export default async function BattlePage({ params }: BattlePageProps) {
   }
 
   // BattleLobby is a client component; it will receive a real battleId now
-  return <BattleLobby battleId={battleId} />;
+  return (
+    <div className="fl-game-home fl-session-page">
+      <BattleLobby battleId={battleId} />
+    </div>
+  );
 }

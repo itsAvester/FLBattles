@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Image from "next/image";
+import { Suspense, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 
 type CreatingState = null | "ranked" | "custom" | "joining";
@@ -90,10 +91,59 @@ function getLobbyIdFromInput(value: string): string {
   }
 }
 
-export default function BattlesPage() {
-  const router = useRouter();
+// URL is the source of truth, including direct links and back/forward navigation.
+const MODES: ReadonlyArray<{
+  mode: BattleMode;
+  title: string;
+  description: string;
+  icon: "private" | "join" | "ranked";
+}> = [
+  {
+    mode: "custom",
+    title: "Create lobby",
+    description: "Play with friends",
+    icon: "private"
+  },
+  {
+    mode: "join",
+    title: "Join lobby",
+    description: "Enter a code or link",
+    icon: "join"
+  },
+  {
+    mode: "ranked",
+    title: "Ranked play",
+    description: "Climb the leaderboard",
+    icon: "ranked"
+  }
+];
 
-  const [activeMode, setActiveMode] = useState<BattleMode>("ranked");
+function modeFromQuery(value: string | null): BattleMode {
+  switch (value) {
+    case "ranked":
+    case "public":
+      return "ranked";
+    case "join":
+      return "join";
+    case "private":
+    case "custom":
+    default:
+      return "custom";
+  }
+}
+
+export default function BattlesPage() {
+  return (
+    <Suspense fallback={<section className="fl-game-home fl-battle-hub" aria-busy="true"><p>Loading battles…</p></section>}>
+      <BattlesContent />
+    </Suspense>
+  );
+}
+
+function BattlesContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeMode = modeFromQuery(searchParams?.get("mode") ?? null);
   const [creating, setCreating] = useState<CreatingState>(null);
   const [error, setError] = useState<string | null>(null);
   const [lobbyBlockOverlay, setLobbyBlockOverlay] =
@@ -108,9 +158,10 @@ export default function BattlesPage() {
   const [joinLobbyId, setJoinLobbyId] = useState("");
 
   const isBusy = creating !== null;
-  const selectedDuration = BATTLE_DURATIONS.find(
-    (duration) => duration.seconds === customDurationSeconds
-  );
+  useEffect(() => {
+    setError(null);
+    setLobbyBlockOverlay(null);
+  }, [activeMode]);
 
   const showLobbyBlockOverlay = () => {
     setLobbyBlockOverlay({
@@ -197,7 +248,10 @@ export default function BattlesPage() {
     if (isBusy) return;
     setError(null);
     setLobbyBlockOverlay(null);
-    setActiveMode(mode);
+    if (mode === activeMode) return;
+    const params = new URLSearchParams(searchParams?.toString() ?? "");
+    params.set("mode", mode === "custom" ? "private" : mode);
+    router.push(`/battles?${params.toString()}`, { scroll: false });
   };
 
   const handleRankedMatch = async () => {
@@ -324,7 +378,7 @@ export default function BattlesPage() {
   };
 
   return (
-    <main className="battle-app-page">
+    <>
       {lobbyBlockOverlay && (
         <div
           className="lobby-block-overlay"
@@ -348,387 +402,123 @@ export default function BattlesPage() {
         </div>
       )}
 
-      <section className="page-inner battle-app-shell">
-        <header className="battle-app-header">
-          <div className="battle-app-title-block">
-            <div className="eyebrow battle-app-eyebrow">
-              <span className="eyebrow-dot" />
-              Battle hub
-            </div>
+      <section className="fl-game-home fl-battle-hub" aria-labelledby="fl-hub-title">
+        <div className="fl-hub-shell">
+          <header className="fl-hub-header">
+            <h1 id="fl-hub-title">Battles<span>.</span></h1>
+            <a href="/" className="fl-hub-back">← Home</a>
+          </header>
 
-            <h1>Choose your battle.</h1>
-
-            <p>
-              Start ranked matchmaking, create a private room, or join with a
-              lobby code.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="btn-secondary battle-app-submit-sample"
-            onClick={() => router.push("/samples/submit")}
-          >
-            Submit Sample
-          </button>
-        </header>
-
-        {error && <div className="battle-app-error">{error}</div>}
-
-        <nav className="battle-app-tabs" aria-label="Battle modes">
-          <button
-            type="button"
-            className={
-              activeMode === "ranked"
-                ? "battle-app-tab battle-app-tab-active"
-                : "battle-app-tab"
-            }
-            onClick={() => selectMode("ranked")}
-            disabled={isBusy}
-            aria-pressed={activeMode === "ranked"}
-          >
-            <span className="battle-app-tab-icon" aria-hidden="true">
-              <img src="/icons/battle-ranked.png" alt="" />
-            </span>
-
-            <span className="battle-app-tab-copy">
-              <strong>Ranked match</strong>
-              <em>Public queue · affects rating</em>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={
-              activeMode === "custom"
-                ? "battle-app-tab battle-app-tab-active"
-                : "battle-app-tab"
-            }
-            onClick={() => selectMode("custom")}
-            disabled={isBusy}
-            aria-pressed={activeMode === "custom"}
-          >
-            <span
-              className="battle-app-tab-icon battle-app-tab-icon-private"
-              aria-hidden="true"
-            >
-              <img src="/icons/battle-private.png" alt="" />
-            </span>
-
-            <span className="battle-app-tab-copy">
-              <strong>Private lobby</strong>
-              <em>Invite-only · unranked</em>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={
-              activeMode === "join"
-                ? "battle-app-tab battle-app-tab-active"
-                : "battle-app-tab"
-            }
-            onClick={() => selectMode("join")}
-            disabled={isBusy}
-            aria-pressed={activeMode === "join"}
-          >
-            <span
-              className="battle-app-tab-icon battle-app-tab-icon-join"
-              aria-hidden="true"
-            >
-              <img src="/icons/battle-join.png" alt="" />
-            </span>
-
-            <span className="battle-app-tab-copy">
-              <strong>Join with code</strong>
-              <em>Paste ID or lobby link</em>
-            </span>
-          </button>
-        </nav>
-
-        <section className="battle-app-panel">
-          {activeMode === "ranked" && (
-            <div className="battle-app-panel-inner">
-              <div className="battle-app-panel-main">
-                <span className="battle-app-pill battle-app-pill-ranked">
-                  Current selection
-                </span>
-
-                <h2>Ranked Match</h2>
-
-                <p>
-                  Queue into a public battle, flip the same sample, and play for
-                  rating, monthly season position, and profile stats.
-                </p>
-
+          <div className="fl-hub-grid">
+            <nav className="fl-hub-modes" aria-label="Battle modes">
+              {MODES.map(({ mode, title, description, icon }) => (
                 <button
+                  key={mode}
                   type="button"
-                  className="btn-primary battle-app-primary-button"
-                  onClick={handleRankedMatch}
+                  className={`fl-hub-mode${activeMode === mode ? " fl-hub-mode-active" : ""}`}
+                  onClick={() => selectMode(mode)}
+                  aria-pressed={activeMode === mode}
+                  aria-controls="fl-hub-panel"
                   disabled={isBusy}
                 >
-                  {creating === "ranked"
-                    ? "Finding ranked match..."
-                    : "Find Ranked Match"}
+                  <span className={`fl-hub-icon fl-hub-icon-${icon}`} aria-hidden="true">
+                    <Image src={`/icons/battle-${icon}.png`} width={42} height={42} alt="" unoptimized />
+                  </span>
+                  <span className="fl-hub-mode-copy">
+                    <strong>{title}</strong>
+                    <small>{description}</small>
+                  </span>
+                  <span className="fl-game-arrow" aria-hidden="true" />
                 </button>
-              </div>
+              ))}
+              <a className="fl-hub-sample-link" href="/samples/submit">Submit sample ↗</a>
+            </nav>
 
-              <div className="battle-app-meta-stack">
-                <div className="battle-app-meta-grid">
-                  <div>
-                    <strong>15:00</strong>
-                    <span>Round timer</span>
-                  </div>
-                  <div>
-                    <strong>3–7</strong>
-                    <span>Players</span>
-                  </div>
-                  <div>
-                    <strong>Ranked</strong>
-                    <span>Rating</span>
-                  </div>
-                </div>
+            <section className="fl-hub-panel" id="fl-hub-panel" aria-labelledby="fl-hub-panel-title" aria-busy={isBusy}>
+              {error && <div className="fl-hub-error" role="alert">{error}</div>}
 
-                <div className="battle-app-chip-row">
-                  <span>Same sample</span>
-                  <span>Live voting</span>
-                  <span>Leaderboard stats</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeMode === "custom" && (
-            <form
-              className="battle-app-panel-inner battle-app-panel-inner-form"
-              onSubmit={(event) => {
-                event.preventDefault();
-                handleCreateCustomLobby();
-              }}
-            >
-              <div className="battle-app-panel-main battle-app-custom-main">
-                <span className="battle-app-pill">Private setup</span>
-
-                <h2>Create Private Lobby</h2>
-
-                <p>
-                  Build an invite-only room, choose the round settings, then send
-                  the lobby link or ID to friends.
-                </p>
-
-                <div className="battle-app-custom-grid">
-                  <label className="battle-app-field">
-                    <span>Player limit</span>
-                    <input
-                      type="number"
-                      min={2}
-                      max={30}
-                      value={customMaxPlayers}
-                      onChange={(event) => {
-                        const next = Number(event.target.value);
-                        setCustomMaxPlayers(Number.isFinite(next) ? next : 2);
-                      }}
-                      onBlur={() => {
-                        setCustomMaxPlayers((prev) =>
-                          Math.min(Math.max(prev, 2), 30)
-                        );
-                      }}
-                    />
-                  </label>
-
-                  <label className="battle-app-field">
-                    <span>Battle length</span>
-                    <select
-                      value={customDurationSeconds}
-                      onChange={(event) =>
-                        setCustomDurationSeconds(Number(event.target.value))
-                      }
-                    >
-                      {BATTLE_DURATIONS.map((duration) => (
-                        <option key={duration.seconds} value={duration.seconds}>
-                          {duration.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-              </div>
-
-              <div className="battle-app-meta-stack battle-app-custom-controls">
-                <div className="battle-app-meta-grid">
-                  <div>
-                    <strong>{selectedDuration?.label ?? "15 min"}</strong>
-                    <span>Length</span>
-                  </div>
-                  <div>
-                    <strong>2–{customMaxPlayers}</strong>
-                    <span>Players</span>
-                  </div>
-                  <div>
-                    <strong>Private</strong>
-                    <span>Lobby</span>
-                  </div>
-                </div>
-
-                <div className="battle-app-control-group">
-                  <p className="panel-label">Sample</p>
-
-                  <div className="battle-app-segment-row">
-                    <button
-                      type="button"
-                      className={
-                        sampleSource === "random"
-                          ? "battle-app-segment battle-app-segment-active"
-                          : "battle-app-segment"
-                      }
-                      onClick={() => {
-                        setSampleSource("random");
-                        setSampleFile(null);
-                      }}
-                    >
-                      Random
-                    </button>
-
-                    <button
-                      type="button"
-                      className={
-                        sampleSource === "host_upload"
-                          ? "battle-app-segment battle-app-segment-active"
-                          : "battle-app-segment"
-                      }
-                      onClick={() => setSampleSource("host_upload")}
-                    >
-                      Upload
-                    </button>
-                  </div>
-
-                  {sampleSource === "host_upload" && (
-                    <label className="battle-app-upload">
-                      <input
-                        type="file"
-                        accept="audio/*"
-                        onChange={(event) =>
-                          setSampleFile(event.target.files?.[0] ?? null)
-                        }
+              {activeMode === "custom" && (
+                <form className="fl-hub-form" onSubmit={(event) => { event.preventDefault(); handleCreateCustomLobby(); }}>
+                  <h2 id="fl-hub-panel-title">Create lobby</h2>
+                  <p className="fl-hub-description">Private · Invite friends after creating.</p>
+                  <fieldset className="fl-hub-fields" disabled={isBusy}>
+                    <label className="fl-hub-field">
+                      <span>Player limit</span>
+                      <input type="number" min={2} max={30} step={1} required value={customMaxPlayers}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          setCustomMaxPlayers(Number.isFinite(next) ? next : 2);
+                        }}
+                        onBlur={() => setCustomMaxPlayers((prev) => Math.min(Math.max(prev, 2), 30))}
                       />
-
-                      <span>
-                        {sampleFile ? sampleFile.name : "Choose audio file"}
-                      </span>
                     </label>
-                  )}
-                </div>
+                    <label className="fl-hub-field">
+                      <span>Battle length</span>
+                      <select value={customDurationSeconds} onChange={(event) => setCustomDurationSeconds(Number(event.target.value))}>
+                        {BATTLE_DURATIONS.map((duration) => <option key={duration.seconds} value={duration.seconds}>{duration.label}</option>)}
+                      </select>
+                    </label>
+                    <fieldset className="fl-hub-choice">
+                      <legend>Sample</legend>
+                      <div className="fl-hub-segments">
+                        <button type="button" aria-pressed={sampleSource === "random"} onClick={() => { setSampleSource("random"); setSampleFile(null); }}>Random</button>
+                        <button type="button" aria-pressed={sampleSource === "host_upload"} onClick={() => setSampleSource("host_upload")}>Upload</button>
+                      </div>
+                    </fieldset>
+                    <fieldset className="fl-hub-choice">
+                      <legend>Voting</legend>
+                      <div className="fl-hub-segments">
+                        <button type="button" aria-pressed={votingStyle === "everyone"} onClick={() => setVotingStyle("everyone")}>Everyone</button>
+                        <button type="button" aria-pressed={votingStyle === "host"} onClick={() => setVotingStyle("host")}>Host</button>
+                      </div>
+                    </fieldset>
+                    {sampleSource === "host_upload" && (
+                      <label className="fl-hub-field fl-hub-upload">
+                        <span>Audio file</span>
+                        <input type="file" accept="audio/*" onChange={(event) => setSampleFile(event.target.files?.[0] ?? null)} />
+                        {sampleFile && <small>{sampleFile.name}</small>}
+                      </label>
+                    )}
+                  </fieldset>
+                  <button type="submit" className="btn-primary fl-hub-primary" disabled={isBusy || (sampleSource === "host_upload" && !sampleFile)}>
+                    {creating === "custom" ? "Creating…" : "Create lobby"}
+                  </button>
+                </form>
+              )}
 
-                <div className="battle-app-control-group">
-                  <p className="panel-label">Voting</p>
+              {activeMode === "join" && (
+                <form className="fl-hub-form" onSubmit={(event) => { event.preventDefault(); handleJoinCustomLobby(); }}>
+                  <h2 id="fl-hub-panel-title">Join lobby</h2>
+                  <p className="fl-hub-description">Join an invite-only battle.</p>
+                  <label className="fl-hub-field fl-hub-join-field">
+                    <span>Lobby ID or invite link</span>
+                    <input type="text" value={joinLobbyId} onChange={(event) => setJoinLobbyId(event.target.value)} placeholder="Paste code or link" spellCheck={false} autoComplete="off" disabled={isBusy} />
+                  </label>
+                  <button type="submit" className="btn-primary fl-hub-primary" disabled={isBusy || !joinLobbyId.trim()}>
+                    {creating === "joining" ? "Joining…" : "Join lobby"}
+                  </button>
+                </form>
+              )}
 
-                  <div className="battle-app-segment-row">
-                    <button
-                      type="button"
-                      className={
-                        votingStyle === "everyone"
-                          ? "battle-app-segment battle-app-segment-active"
-                          : "battle-app-segment"
-                      }
-                      onClick={() => setVotingStyle("everyone")}
-                    >
-                      Everyone
-                    </button>
-
-                    <button
-                      type="button"
-                      className={
-                        votingStyle === "host"
-                          ? "battle-app-segment battle-app-segment-active"
-                          : "battle-app-segment"
-                      }
-                      onClick={() => setVotingStyle("host")}
-                    >
-                      Host
-                    </button>
+              {activeMode === "ranked" && (
+                <div className="fl-hub-form">
+                  <h2 id="fl-hub-panel-title">Ranked play</h2>
+                  <p className="fl-hub-description">Public matchmaking · Play for rating.</p>
+                  <div className="fl-hub-stats">
+                    <div><strong>15 min</strong><span>Round</span></div>
+                    <div><strong>3–7</strong><span>Players</span></div>
+                    <div><strong>Ranked</strong><span>Rating</span></div>
                   </div>
+                  <button type="button" className="btn-primary fl-hub-primary" onClick={handleRankedMatch} disabled={isBusy}>
+                    {creating === "ranked" ? "Finding match…" : "Find match"}
+                  </button>
+                  <a className="fl-hub-leaderboard" href="/leaderboard">Leaderboard ↗</a>
                 </div>
-
-                <button
-                  type="submit"
-                  className="btn-primary battle-app-primary-button battle-app-full-button"
-                  disabled={
-                    isBusy || (sampleSource === "host_upload" && !sampleFile)
-                  }
-                >
-                  {creating === "custom"
-                    ? "Creating invite-only lobby..."
-                    : "Create Invite-Only Lobby"}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {activeMode === "join" && (
-            <form
-              className="battle-app-panel-inner"
-              onSubmit={(event) => {
-                event.preventDefault();
-                handleJoinCustomLobby();
-              }}
-            >
-              <div className="battle-app-panel-main">
-                <span className="battle-app-pill">Invite code</span>
-
-                <h2>Join Private Lobby</h2>
-
-                <p>
-                  Paste a lobby ID or full invite link. FL Battles will extract
-                  the lobby ID automatically.
-                </p>
-
-                <label className="battle-app-field battle-app-join-field">
-                  <span>Lobby ID or invite link</span>
-
-                  <input
-                    type="text"
-                    value={joinLobbyId}
-                    onChange={(event) => setJoinLobbyId(event.target.value)}
-                    placeholder="Paste lobby ID or full lobby URL"
-                    spellCheck={false}
-                  />
-                </label>
-              </div>
-
-              <div className="battle-app-meta-stack">
-                <div className="battle-app-meta-grid">
-                  <div>
-                    <strong>ID</strong>
-                    <span>Required</span>
-                  </div>
-                  <div>
-                    <strong>Private</strong>
-                    <span>Access</span>
-                  </div>
-                  <div>
-                    <strong>Unranked</strong>
-                    <span>Rating</span>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="btn-primary battle-app-primary-button battle-app-full-button"
-                  disabled={isBusy || !joinLobbyId.trim()}
-                >
-                  {creating === "joining" ? "Joining..." : "Join Custom Lobby"}
-                </button>
-
-                <div className="battle-app-chip-row">
-                  <span>Paste ID</span>
-                  <span>Or full URL</span>
-                  <span>Invite-only</span>
-                </div>
-              </div>
-            </form>
-          )}
-        </section>
+              )}
+            </section>
+          </div>
+        </div>
       </section>
-    </main>
+    </>
   );
 }

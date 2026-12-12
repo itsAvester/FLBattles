@@ -625,7 +625,56 @@ function SampleAudioPlayer({ src, fileName }: SampleAudioPlayerProps) {
   );
 }
 
-export default function BattleLobby({ battleId, onLeave }: BattleLobbyProps) {
+// Gate the live lobby before mounting its database queries, polling and realtime subscriptions.
+// getSession is only a UI check; server-side authorization remains unchanged.
+export default function BattleLobby(props: BattleLobbyProps) {
+  const [sessionState, setSessionState] = useState<"checking" | "signed-out" | "error" | string>("checking");
+  const [retry, setRetry] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    let receivedAuthEvent = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!active) return;
+      receivedAuthEvent = true;
+      setSessionState(session?.user.id ?? "signed-out");
+    });
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || receivedAuthEvent) return;
+      setSessionState(error ? "error" : data.session?.user.id ?? "signed-out");
+    }).catch(() => {
+      if (active && !receivedAuthEvent) setSessionState("error");
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, [retry]);
+
+  if (sessionState === "checking" || sessionState === "signed-out" || sessionState === "error") {
+    return (
+      <section className="card fl-session-card fl-session-auth" aria-labelledby="fl-session-auth-title">
+        <span className="fl-hub-icon fl-hub-icon-join" aria-hidden="true">
+          <img src="/icons/battle-join.png" alt="" />
+        </span>
+        <h2 id="fl-session-auth-title">{sessionState === "checking" ? "Checking session…" : sessionState === "error" ? "Could not check your session" : "Sign in to join"}</h2>
+        {sessionState === "signed-out" && (
+          <>
+            <p>Sign in to join this battle. Your invite stays open in this tab.</p>
+            <a className="btn-primary" href="/login" target="_blank" rel="noopener noreferrer">Sign in</a>
+            <button type="button" className="btn-secondary" onClick={() => { setSessionState("checking"); setRetry((n) => n + 1); }}>I've signed in</button>
+          </>
+        )}
+        {sessionState === "error" && <button type="button" className="btn-primary" onClick={() => { setSessionState("checking"); setRetry((n) => n + 1); }}>Try again</button>}
+        {sessionState === "checking" && <span className="spinner" role="status" aria-label="Checking session" />}
+      </section>
+    );
+  }
+
+  return <LiveBattleLobby key={`${props.battleId}:${sessionState}`} {...props} />;
+}
+
+function LiveBattleLobby({ battleId, onLeave }: BattleLobbyProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -843,6 +892,17 @@ const submittedUsersLoadedRef = useRef(false);
   const [chatMuted, setChatMuted] = useState(false);
   const [chatMuteLoaded, setChatMuteLoaded] = useState(false);
   const [chatCollapsed, setChatCollapsed] = useState(false);
+  const [inviteFeedback, setInviteFeedback] = useState("");
+
+  const copyInvite = async () => {
+    const url = new URL(`/battles/${encodeURIComponent(battleId)}?mode=custom`, window.location.origin);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setInviteFeedback("Link copied!");
+    } catch {
+      setInviteFeedback("Copy the invite link below.");
+    }
+  };
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
   const lastChatSentAtRef = useRef<number>(0);
 
@@ -2648,7 +2708,7 @@ setLoadingSubmissions(false);
     } finally {
       setLeaving(false);
       if (onLeave) onLeave();
-      else router.push("/battles");
+      else router.push(isCustomLobby ? "/battles?mode=private" : "/battles?mode=ranked");
     }
   };
 const handleSendChatMessage = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -2736,7 +2796,6 @@ const maxPlayers = lobby?.max_players ?? 0;
 const playersNeeded = Math.max(minPlayers - playerCount, 0);
 const queueReady = !!lobby && lobby.status === "searching" && playerCount >= minPlayers;
 const queueFillPercent = minPlayers > 0 ? Math.min((playerCount / minPlayers) * 100, 100) : 0;
-const lobbyCapacityPercent = maxPlayers > 0 ? Math.min((playerCount / maxPlayers) * 100, 100) : 0;
 useEffect(() => {
   if (!lobby) return;
 
@@ -2779,7 +2838,7 @@ useEffect(() => {
   // ───────────────── RENDER ─────────────────
 
   return (
-    <div className="card battle-lobby-card">
+    <div className={`card battle-lobby-card fl-session-card ${isCustomLobby ? "fl-session-private" : "fl-session-ranked"} ${matchStarted && phase === "results" ? "fl-session-voting" : matchStarted ? "fl-session-production" : "fl-session-waiting"}`}>
       {lobbyBlockOverlay && (
         <div
           className="lobby-block-overlay"
@@ -2805,7 +2864,7 @@ useEffect(() => {
       <section className="battle-lobby-hero">
         <div className="battle-lobby-hero-copy">
           <div className="battle-lobby-hero-topline">
-            <span className="battle-lobby-eyebrow">Live battle room</span>
+            
             <span
               className={`battle-lobby-mode-pill ${
                 isRanked
@@ -2813,17 +2872,32 @@ useEffect(() => {
                   : "battle-lobby-mode-pill-custom"
               }`}
             >
-              {isRanked ? "Ranked Battle" : "Custom Battle"}
+              {isRanked ? "Ranked" : "Private · Unranked"}
             </span>
           </div>
 
-          <h2 className="battle-lobby-title">Battle Lobby</h2>
+          <div className="fl-session-title-row">
+            <span className={`fl-hub-icon fl-hub-icon-${isRanked ? "ranked" : "private"}`} aria-hidden="true">
+              <img src={isRanked ? "/icons/battle-ranked.png" : "/icons/battle-private.png"} alt="" />
+            </span>
+            <h2 className="battle-lobby-title">{matchStarted ? phase === "results" ? "Vote for a beat" : "Make your beat" : isRanked ? "Ranked lobby" : "Private lobby"}</h2>
+          </div>
         </div>
 
         <div className="battle-lobby-hero-side">
           <div className="battle-lobby-id-card">
-            <span className="battle-lobby-id-label">Lobby ID</span>
-            <code className="battle-lobby-id-value">{battleId}</code>
+            {lobby?.mode === "custom" && lobby.status === "searching" && (
+              <>
+                <button type="button" className="btn-primary fl-session-invite" onClick={copyInvite}>
+                  <span className="fl-hub-icon fl-hub-icon-join fl-session-invite-icon" aria-hidden="true"><img src="/icons/battle-join.png" alt="" /></span> Invite friends
+                </button>
+                <span className="fl-session-feedback" role="status">{inviteFeedback}</span>
+                {inviteFeedback === "Copy the invite link below." && (
+                  <input className="fl-session-invite-url" aria-label="Invite link" readOnly value={`${window.location.origin}/battles/${encodeURIComponent(battleId)}?mode=custom`} onFocus={(event) => event.currentTarget.select()} />
+                )}
+              </>
+            )}
+            <details className="fl-session-id"><summary>Lobby ID</summary><code className="battle-lobby-id-value">{battleId}</code></details>
 
             <div className="battle-lobby-report-links" aria-label="Report options">
               <a
@@ -2841,6 +2915,18 @@ useEffect(() => {
             </div>
           </div>
 
+      {/* Leave button: always visible, only penalizes after match start */}
+      <button
+  onClick={handleLeaveBattle}
+  className="btn-secondary leave-btn"
+  disabled={leaving}
+>
+  {leaving
+    ? "Leaving..."
+    : isRanked && matchStarted && !allVotesIn
+      ? "Leave Battle (-50 rating)"
+      : "Leave Battle"}
+</button>
         </div>
       </section>
 
@@ -2852,14 +2938,14 @@ useEffect(() => {
           <>
             <div className="battle-lobby-status-heading-row">
               <div>
-                <p className="battle-lobby-section-label">Lobby status</p>
+                
                 <h3 className="battle-lobby-status-title">
                   {matchStarted
-                    ? "Battle in progress"
+                    ? phase === "results" ? "Voting" : "Production"
                     : isCustomLobby && currentUserIsHost && playerCount >= 2
                     ? "Ready to start"
                     : isCustomLobby
-                    ? "Waiting for host"
+                    ? currentUserIsHost ? "Waiting for friends" : "Waiting for host"
                     : queueReady
                     ? "Queue ready"
                     : "Waiting for players"}
@@ -2877,7 +2963,9 @@ useEffect(() => {
                 </div>
               ) : (
                 <div className="battle-lobby-status-chip">
-                  {isCustomLobby
+                  {matchStarted && phase === "results"
+                    ? votingClosed ? "Voting closed" : "Voting open"
+                    : isCustomLobby
                     ? currentUserIsHost
                       ? playerCount >= 2
                         ? "Host controls start"
@@ -2890,46 +2978,20 @@ useEffect(() => {
               )}
             </div>
 
-            <div className="battle-lobby-stat-grid">
+            <div className="battle-lobby-stat-grid fl-session-stats">
               <div className="battle-lobby-stat-card">
                 <span className="battle-lobby-stat-label">Players</span>
-                <strong className="battle-lobby-stat-value">
-                  {playerCount}
-                  <span>/{lobby.max_players}</span>
-                </strong>
+                <strong className="battle-lobby-stat-value">{playerCount}<span>/{lobby.max_players}</span></strong>
               </div>
-
-              <div
-                className={`battle-lobby-stat-card battle-lobby-stat-card-timer ${
-                  timerIsUrgent ? "battle-lobby-stat-card-timer-urgent" : ""
-                }`}
-              >
-                <span className="battle-lobby-stat-label">Round timer</span>
-                <strong className="battle-lobby-stat-value battle-lobby-stat-value-text">
-                  {matchStarted && phase !== "results" ? roundTimerDisplay : battleDurationDisplay}
-                </strong>
-              </div>
-
+              {!matchStarted && (
+                <div className="battle-lobby-stat-card">
+                  <span className="battle-lobby-stat-label">Round length</span>
+                  <strong className="battle-lobby-stat-value">{battleDurationDisplay}</strong>
+                </div>
+              )}
               <div className="battle-lobby-stat-card">
-                <span className="battle-lobby-stat-label">Mode</span>
-                <strong className="battle-lobby-stat-value battle-lobby-stat-value-text">
-                  {isRanked ? "Ranked" : isHostVoting ? "Custom · Host vote" : "Custom"}
-                </strong>
-              </div>
-
-              <div className="battle-lobby-stat-card">
-                <span className="battle-lobby-stat-label">Status</span>
-                <strong className="battle-lobby-stat-value battle-lobby-stat-value-text">
-                  {matchStarted
-                    ? "Live"
-                    : isCustomLobby
-                    ? currentUserIsHost && playerCount >= 2
-                      ? "Ready"
-                      : "Waiting"
-                    : queueReady
-                    ? "Ready"
-                    : "Queued"}
-                </strong>
+                <span className="battle-lobby-stat-label">Voting</span>
+                <strong className="battle-lobby-stat-value battle-lobby-stat-value-text">{isHostVoting ? "Host" : "Everyone"}</strong>
               </div>
             </div>
 
@@ -2945,9 +3007,9 @@ useEffect(() => {
               <div className="battle-lobby-live-main">
                 <div className="battle-lobby-player-list-card">
                   <div className="battle-lobby-player-list-head">
-                    <p className="battle-lobby-section-label">Players in lobby</p>
+                    <p className="battle-lobby-section-label">Players</p>
                     <span className="battle-lobby-player-count-note">
-                      {playerCount} active
+                      {playerCount} online
                     </span>
                   </div>
 
@@ -2972,7 +3034,7 @@ useEffect(() => {
                           }`}
                           title={hasSubmitted ? "Beat submitted" : "Waiting for submission"}
                         >
-                          <span
+                          {isRanked && <span
                             className="battle-lobby-rank-pill"
                             style={{
                               color: rankTheme.text,
@@ -2982,15 +3044,16 @@ useEffect(() => {
                             }}
                           >
                             {rank}
-                          </span>
+                          </span>}
 
                           {selectedBadge && (
                             <SelectedBadgeMark badge={selectedBadge} />
                           )}
 
                           <span className="battle-lobby-player-name">
-                            {displayName}
+                            {displayName}{player.user_id === currentUserId ? " (you)" : ""}
                           </span>
+                          {isCustomLobby && player.user_id === lobby.host_user_id && <span className="fl-session-host-mark">Host</span>}
 
                           {hasSubmitted && (
                             <span className="battle-lobby-submitted-check">✓</span>
@@ -3005,7 +3068,7 @@ useEffect(() => {
                   <div className="battle-lobby-matchmaking-card">
                     <div className="battle-lobby-matchmaking-head">
                       <div>
-                        <p className="battle-lobby-section-label">Matchmaking</p>
+                        <p className="battle-lobby-section-label">{isCustomLobby ? "Room" : "Matchmaking"}</p>
                         <h4 className="battle-lobby-matchmaking-title">
                           {isCustomLobby
                             ? currentUserIsHost
@@ -3023,14 +3086,17 @@ useEffect(() => {
                         </h4>
                       </div>
 
+                      {!isCustomLobby && (
                       <div className="battle-lobby-mini-queue-box">
-                        <span className="battle-lobby-mini-queue-label">Queue</span>
+                        <span className="battle-lobby-mini-queue-label">{isCustomLobby ? "Ready" : "Queue"}</span>
                         <strong className="battle-lobby-mini-queue-value">
                           {playerCount}/{lobby.min_players}
                         </strong>
                       </div>
+                      )}
                     </div>
 
+                    {!isCustomLobby && (
                     <div className="battle-lobby-progress-block">
                       <div className="battle-lobby-progress-topline">
                         <span>Minimum players</span>
@@ -3044,28 +3110,15 @@ useEffect(() => {
                       </div>
                     </div>
 
-                    <div className="battle-lobby-progress-block">
-                      <div className="battle-lobby-progress-topline">
-                        <span>Lobby capacity</span>
-                        <span>
-                          {playerCount}/{lobby.max_players}
-                        </span>
-                      </div>
-                      <div className="battle-lobby-progress-track battle-lobby-progress-track-secondary">
-                        <div
-                          className="battle-lobby-progress-fill battle-lobby-progress-fill-secondary"
-                          style={{ width: `${lobbyCapacityPercent}%` }}
-                        />
-                      </div>
-                    </div>
+                    )}
 
                     <p className="battle-lobby-matchmaking-footnote">
                       {isCustomLobby
                         ? currentUserIsHost
                           ? playerCount >= 2
-                            ? "Minimum players reached. Start the custom battle whenever you are ready."
-                            : "Custom battles require at least 2 active players before the host can start."
-                          : "This is a custom lobby. The battle will begin when the host starts it."
+                            ? "Start whenever you’re ready."
+                            : "Invite one more player to start."
+                          : "The host starts the round."
                         : queueReady
                         ? `Minimum players reached. The battle will start automatically in ${formatQueueEta(
                             autoStartEta
@@ -3092,12 +3145,12 @@ useEffect(() => {
 
                             <p>
                               {playerCount < 2
-                                ? "Invite at least one more player before starting."
-                                : "Starting the battle locks the lobby and begins the production timer."}
+                                ? "At least 2 players required."
+                                : "Starts the timer and locks the lobby."}
                             </p>
                           </>
                         ) : (
-                          <p>Waiting for the host to start the battle.</p>
+                          <p>Waiting for host.</p>
                         )}
 
                         {hostControlError && (
@@ -3114,33 +3167,21 @@ useEffect(() => {
                   <section className="battle-production-panel battle-production-panel-inline">
                     <div className="battle-production-topbar">
                       <div>
-                        <p className="battle-lobby-section-label">Production phase</p>
-                        <h3 className="battle-production-title">Make your beat</h3>
+                        
+                        <h3 className="battle-production-title">Sample &amp; submission</h3>
                       </div>
 
-                      <div
-                        className={`battle-production-timer ${
-                          timerIsUrgent ? "battle-production-timer-urgent" : ""
-                        }`}
-                      >
-                        <span>Time left</span>
-                        <strong>{roundTimerDisplay}</strong>
-                      </div>
                     </div>
 
                     <p className="battle-production-description">
-                      Use the shared sample below, create your clip in FL Studio,
-                      and upload before the timer ends.
+                      Flip the sample in your DAW. Upload before time runs out.
                     </p>
 
                     <div className="battle-production-grid battle-production-grid-inline">
                       <div className="battle-sample-card">
                         <div className="battle-sample-card-head">
                           <div>
-                            <p className="battle-lobby-section-label">
-                              Battle sample
-                            </p>
-                            <h4>Sample for this battle</h4>
+                            <h4>Sample</h4>
                           </div>
 
                           <button
@@ -3210,8 +3251,7 @@ useEffect(() => {
                       <div className="battle-upload-card">
                         <div className="battle-upload-card-head">
                           <div>
-                            <p className="battle-lobby-section-label">Submission</p>
-                            <h4>Upload your track</h4>
+                            <h4>Your beat</h4>
                           </div>
 
                           <span
@@ -3311,8 +3351,7 @@ useEffect(() => {
                 >
                   <div className="battle-chat-head">
                     <div>
-                      <p className="battle-lobby-section-label">Lobby chat</p>
-                      <h4 className="battle-chat-title">Room talk</h4>
+                      <h4 className="battle-chat-title">Chat</h4>
                     </div>
                     <div className="battle-chat-head-actions">
                       <span className="battle-chat-live-pill">Live</span>
@@ -3340,7 +3379,7 @@ useEffect(() => {
 
                         {!chatLoading && chatMessages.length === 0 && (
                           <p className="battle-chat-empty">
-                            No messages yet. Keep it clean and lobby-specific.
+                            Say hello.
                           </p>
                         )}
 
@@ -3371,7 +3410,7 @@ useEffect(() => {
                                 }`}
                               >
                                 <div className="battle-chat-message-meta">
-                                  <span
+                                  {isRanked && <span
                                     className="battle-lobby-rank-pill battle-chat-rank-pill"
                                     style={{
                                       color: rankTheme.text,
@@ -3381,7 +3420,7 @@ useEffect(() => {
                                     }}
                                   >
                                     {rank}
-                                  </span>
+                                  </span>}
 
                                   {selectedBadge && (
                                     <SelectedBadgeMark badge={selectedBadge} compact />
@@ -3478,7 +3517,7 @@ useEffect(() => {
             boxShadow: "0 0 30px rgba(34,197,94,0.10)",
           }}
         >
-          <p className="highlight">Results / Voting</p>
+          <h3 className="fl-session-vote-title">Listen &amp; vote</h3>
 
           <p
             style={{
@@ -3497,82 +3536,37 @@ useEffect(() => {
             {votingClosed
               ? "Voting closed"
               : isCustomLobby
-              ? currentUserIsHost
-                ? "Voting is open — end it whenever you are ready."
-                : "Voting is open — waiting for the host to end voting."
+              ? "Voting open"
               : `Voting time left: ${votingMinutes}:${votingSeconds}`}
           </p>
 
           <p>
             {isHostVoting
               ? currentUserIsHost
-                ? "Listen to each submission and choose the winner. This lobby uses host voting, so your vote decides the battle. Voting ends when you click End Voting."
-                : "Listen to the submissions while the host chooses the winner. This lobby uses host voting."
+                ? "Choose the winner, then end voting."
+                : "Listen while the host chooses."
               : isCustomLobby
               ? currentUserIsHost
-                ? "Everyone can vote in this custom lobby. Voting has no timer — end it whenever you are ready."
-                : "Listen to all submissions and cast your vote. Voting has no timer and ends when the host closes it."
-              : "Listen to all submissions for this battle and cast your vote. You can only vote once per battle. Voting closes after 2 minutes and 30 seconds."}
+                ? "Everyone votes."
+                : "Choose your favorite."
+              : "Listen and vote once before time runs out."}
           </p>
 
-          {customVotingOpen && (
-            <div
-              style={{
-                marginTop: 14,
-                marginBottom: 14,
-                padding: "14px",
-                border: "1px solid rgba(140, 255, 107, 0.28)",
-                background: "rgba(140, 255, 107, 0.08)",
-                borderRadius: 14,
-              }}
-            >
-              {currentUserIsHost ? (
-                <>
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={handleHostEndCustomVoting}
-                    disabled={hostEndingVoting}
-                  >
-                    {hostEndingVoting ? "Ending Voting..." : "End Voting"}
-                  </button>
-
-                  <p
-                    style={{
-                      margin: "10px 0 0",
-                      color: "var(--muted)",
-                      fontSize: "0.9rem",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    This will finalize the custom battle and send everyone to results.
-                  </p>
-                </>
-              ) : (
-                <p
-                  style={{
-                    margin: 0,
-                    color: "var(--muted)",
-                    fontSize: "0.95rem",
-                    lineHeight: 1.5,
-                  }}
-                >
-                  Waiting for the host to end voting.
-                </p>
-              )}
-
-              {hostControlError && (
-                <p
-                  style={{
-                    margin: "10px 0 0",
-                    color: "#f97373",
-                    fontSize: "0.9rem",
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {hostControlError}
-                </p>
-              )}
+          {customVotingOpen && currentUserIsHost && (
+            <div className="fl-session-end-controls">
+              <button
+                type="button"
+                className="btn-secondary fl-session-end-battle"
+                onClick={() => {
+                  if (window.confirm("End this battle and finalize results for everyone?")) {
+                    void handleHostEndCustomVoting();
+                  }
+                }}
+                disabled={hostEndingVoting || voteSubmitting}
+              >
+                {hostEndingVoting ? "Ending…" : "End battle"}
+              </button>
+              {hostControlError && <p className="battle-production-error" role="alert">{hostControlError}</p>}
             </div>
           )}
 
@@ -3672,20 +3666,6 @@ useEffect(() => {
                       >
                         <h3 style={{ margin: 0 }}>{label}</h3>
 
-                        {canCurrentUserVote && (
-                          <button
-                            onClick={() => handleVote(sub)}
-                            className="btn-secondary"
-                            disabled={
-                              votingClosed ||
-                              voteSubmitting ||
-                              (!!votedForUserId && !isVoted)
-                            }
-                          >
-                            {isVoted ? "You voted for this" : votingClosed ? "Voting closed" : "Vote"}
-                          </button>
-                        )}
-
                         {sub.isSelf && (
                           <span
                             style={{
@@ -3718,6 +3698,17 @@ useEffect(() => {
                         <source src={sub.url} />
                         Your browser does not support the audio element.
                       </audio>
+                      {canCurrentUserVote && (
+                        <button
+                          type="button"
+                          onClick={() => handleVote(sub)}
+                          className={`btn-primary fl-session-vote-button${isVoted ? " fl-session-vote-selected" : ""}`}
+                          disabled={votingClosed || voteSubmitting || !!votedForUserId || hostEndingVoting}
+                          aria-pressed={isVoted}
+                        >
+                          {isVoted ? "Vote recorded" : votingClosed ? "Voting closed" : votedForUserId ? "Vote cast" : "Vote for this beat"}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -3793,7 +3784,7 @@ submission window closed.
                 color: "#9ca3af",
               }}
             >
-              Custom battle: stats and rating are not changed by this match.
+              Private battle · Rating unchanged.
             </p>
           )}
         </section>
@@ -3803,18 +3794,7 @@ submission window closed.
         <p style={{ color: "#f97373", marginTop: 8 }}>{leaveError}</p>
       )}
 
-      {/* Leave button: always visible, only penalizes after match start */}
-      <button
-  onClick={handleLeaveBattle}
-  className="btn-secondary leave-btn"
-  disabled={leaving}
->
-  {leaving
-    ? "Leaving..."
-    : isRanked && matchStarted && !allVotesIn
-      ? "Leave Battle (-50 rating)"
-      : "Leave Battle"}
-</button>
+
 
     </div>
   );

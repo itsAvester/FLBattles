@@ -1,0 +1,146 @@
+/* =========================================================
+   BATTLE HUB — game menu, scoped to /battles
+   Reuses the V6 first-viewport and animated wave styles.
+   ========================================================= */
+.fl-battle-hub.fl-game-home {
+  padding: clamp(18px, 4vh, 44px) 20px;
+}
+.fl-hub-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 960px);
+  min-width: 0;
+}
+.fl-hub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.fl-hub-header h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1.05;
+}
+.fl-hub-header h1 span { color: var(--orange); }
+.fl-hub-back, .fl-hub-sample-link, .fl-hub-leaderboard {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fl-hub-back:hover, .fl-hub-sample-link:hover, .fl-hub-leaderboard:hover { color: var(--text); }
+.fl-hub-grid {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 14px;
+}
+.fl-hub-modes { display: grid; gap: 10px; min-width: 0; }
+.fl-battle-hub .fl-hub-mode {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 10px;
+  gap: 12px;
+  min-width: 0;
+  min-height: 80px;
+  padding: 12px 14px;
+  align-items: center;
+  justify-content: stretch;
+  text-align: left;
+  color: var(--text);
+  border: 1px solid var(--line-bright);
+  background: var(--panel-strong);
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: inherit;
+  box-shadow: none;
+}
+.fl-battle-hub .fl-hub-mode-active {
+  border-color: var(--orange);
+  background: linear-gradient(100deg, rgba(255,77,28,.19), rgba(255,77,28,.04) 75%), var(--panel-strong);
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+.fl-hub-mode-active .fl-game-arrow { border-color: var(--orange); }
+.fl-hub-mode-copy { display: grid; min-width: 0; gap: 4px; }
+.fl-hub-mode-copy strong { font-size: 1.12rem; line-height: 1.2; letter-spacing: -.035em; font-weight: 800; }
+.fl-hub-mode-copy small { color: var(--muted); font-size: .75rem; line-height: 1.3; font-weight: 500; }
+.fl-hub-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(255,77,28,.22), 0 0 16px rgba(255,77,28,.10);
+}
+.fl-hub-icon img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fl-hub-icon-private img, .fl-hub-icon-ranked img { transform: scale(1.24); }
+.fl-hub-icon-join img { transform: scale(1.16); }
+.fl-hub-sample-link { justify-self: center; padding: 4px 0; }
+.fl-hub-panel {
+  min-width: 0;
+  min-height: 292px;
+  padding: clamp(16px, 2.5vw, 26px);
+  border-radius: 12px;
+  border: 1px solid var(--line-bright);
+  background: var(--panel-strong);
+}
+.fl-hub-form { display: grid; gap: 15px; min-width: 0; }
+.fl-hub-form h2 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.12; }
+.fl-hub-description { margin: -7px 0 2px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.fl-hub-fields { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.fl-hub-fields, .fl-hub-choice { margin: 0; padding: 0; border: 0; min-width: 0; }
+.fl-hub-field { display: grid; min-width: 0; gap: 7px; align-content: start; }
+.fl-hub-field > span, .fl-hub-choice legend { font-size: .78rem; color: var(--muted); font-weight: 700; line-height: 1.2; }
+.fl-hub-choice legend { padding: 0; margin: 0 0 7px; }
+.fl-battle-hub .fl-hub-field input, .fl-battle-hub .fl-hub-field select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px;
+  font: inherit; font-size: .95rem; color: var(--text); color-scheme: dark;
+  background: #0a0a0a; border: 1px solid var(--line-bright); border-radius: 8px;
+}
+.fl-hub-field input::placeholder { color: var(--muted); }
+.fl-hub-segments { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; }
+.fl-battle-hub .fl-hub-segments button {
+  min-width: 0; min-height: 44px; padding: 7px 5px; font-family: inherit;
+  font-size: .78rem; font-weight: 700; text-transform: none; letter-spacing: normal;
+  color: var(--muted); background: #0a0a0a; border: 1px solid var(--line-bright);
+}
+.fl-battle-hub .fl-hub-segments button[aria-pressed="true"] { color: var(--text); border-color: var(--orange); background: rgba(255,77,28,.13); }
+.fl-hub-upload { grid-column: 1 / -1; }
+.fl-hub-upload small { color: var(--muted); overflow-wrap: anywhere; }
+.fl-battle-hub .fl-hub-primary {
+  width: 100%; min-height: 46px; margin-top: 2px; font-family: inherit;
+  font-size: .95rem; font-weight: 800; text-transform: none; letter-spacing: 0;
+}
+.fl-hub-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.fl-hub-stats > div { display: grid; gap: 4px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 8px; background: #0a0a0a; text-align: center; }
+.fl-hub-stats strong { font-size: clamp(.95rem,2vw,1.3rem); font-weight: 800; }
+.fl-hub-stats span { color: var(--muted); font-size: .72rem; }
+.fl-hub-leaderboard { justify-self: center; }
+.fl-hub-error { margin-bottom: 14px; color: #ffd4ca; border: 1px solid var(--orange); border-radius: 8px; padding: 10px; font-size: .85rem; overflow-wrap: anywhere; }
+.fl-battle-hub :is(button,a,input,select):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+@media (max-width: 760px) {
+  .fl-battle-hub.fl-game-home { padding: 14px 12px calc(94px + env(safe-area-inset-bottom)); place-items: start center; }
+  .fl-hub-shell { width: min(100%, 500px); }
+  .fl-hub-header { margin-bottom: 10px; }
+  .fl-hub-header h1 { font-size: 1.9rem; }
+  .fl-hub-grid { grid-template-columns: 1fr; gap: 10px; }
+  .fl-hub-modes { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .fl-battle-hub .fl-hub-mode { grid-template-columns: 1fr; justify-items: center; text-align: center; min-height: 74px; padding: 7px 4px; gap: 5px; }
+  .fl-hub-mode-copy strong { font-size: .76rem; }
+  .fl-hub-mode-copy small, .fl-hub-mode .fl-game-arrow { display: none; }
+  .fl-hub-icon { width: 30px; height: 30px; border-radius: 9px; }
+  .fl-hub-sample-link { grid-column: 1 / -1; padding: 0; font-size: .72rem; }
+  .fl-hub-panel { min-height: 0; padding: 14px; }
+  .fl-hub-form { gap: 12px; }
+  .fl-hub-fields { gap: 10px; }
+  .fl-hub-form h2 { font-size: 1.5rem; }
+  .fl-hub-description { font-size: .78rem; }
+  .fl-battle-hub .fl-hub-field input, .fl-battle-hub .fl-hub-field select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-battle-hub button { transition: none !important; transform: none !important; }
+}

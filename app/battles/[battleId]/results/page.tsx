@@ -21,5 +21,9 @@ export default async function ResultsPage({ params }: ResultsPageProps) {
     );
   }
 
-  return <BattleResults battleId={battleId} />;
+  return (
+    <div className="fl-game-home fl-session-page">
+      <BattleResults battleId={battleId} />
+    </div>
+  );
 }

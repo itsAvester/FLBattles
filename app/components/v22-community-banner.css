@@ -1,0 +1,80 @@
+/* V22 — compact community activity strip. Isolated from legacy beta styles. */
+.fl-community-banner {
+  box-sizing: border-box;
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 8px clamp(12px, 2vw, 30px);
+  min-width: 0;
+  background: #0b0b0b;
+  border-block: 1px solid rgba(255, 255, 255, .08);
+  color: #d8d8d8;
+  font-family: var(--font-manrope), Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: .77rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.fl-community-banner .fl-community-count,
+.fl-community-banner .fl-community-winner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+}
+.fl-community-banner .fl-community-count { white-space: nowrap; }
+.fl-community-banner .fl-community-dot {
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8cff6b;
+  animation: none;
+}
+.fl-community-banner .fl-community-number {
+  color: #8cff6b;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fl-community-banner .fl-community-winner::before {
+  content: "";
+  width: 1px;
+  height: 14px;
+  margin-right: 9px;
+  background: #383838;
+  flex: 0 0 1px;
+}
+.fl-community-banner .fl-community-trophy {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #f6c65b;
+}
+.fl-community-banner .fl-community-winner-label {
+  color: #aaa;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fl-community-banner .fl-community-winner-name {
+  display: block;
+  color: #f6c65b;
+  font-weight: 700;
+  min-width: 0;
+  max-width: min(30ch, 35vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .fl-community-banner { gap: 4px 12px; padding-block: 7px; font-size: .72rem; }
+  .fl-community-banner .fl-community-winner { flex-basis: 100%; }
+  .fl-community-banner .fl-community-winner::before { display: none; }
+  .fl-community-banner .fl-community-winner-name { max-width: min(30ch, 60vw); }
+}

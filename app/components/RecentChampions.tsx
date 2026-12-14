@@ -201,15 +201,12 @@ export function LatestWinner() {
   const name = winner.winner_name?.trim() || "A producer";
 
   return (
-    <div className="fl-beta-winner" aria-live="polite">
-      <img src="/icons/battle-ranked.png" alt="" width={22} height={22} />
-      <span className="fl-beta-winner-label">Latest winner:</span>
-      <strong className="fl-beta-winner-name" title={name}>{name}</strong>
-      {winner.battle_mode && (
-        <span className={`fl-beta-winner-mode fl-beta-winner-mode-${winner.battle_mode}`}>
-          {getModeLabel(winner.battle_mode)}
-        </span>
-      )}
+    <div className="fl-community-winner" aria-live="polite">
+      <svg className="fl-community-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        <path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4ZM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4" />
+      </svg>
+      <span className="fl-community-winner-label">Latest winner:</span>
+      <strong className="fl-community-winner-name" title={name}>{name}</strong>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./components/v22-community-banner.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import NavBar from "./components/NavBar";
@@ -73,12 +74,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="fl-site-first-screen">
           <NavBar />
 
-          <div className="beta-banner fl-beta-banner">
-            <div className="fl-beta-community">
-              <span className="beta-pill">LIVE BETA</span>
-              <span>
-                <RegisteredProducerCount suffix="+ producers joined" />
-              </span>
+          <div className="fl-community-banner" aria-label="Community activity">
+            <div className="fl-community-count">
+              <span className="fl-community-dot" aria-hidden="true" />
+              <RegisteredProducerCount className="fl-community-number" suffix="+" />
+              <span>Producers joined</span>
             </div>
             <LatestWinner />
           </div>

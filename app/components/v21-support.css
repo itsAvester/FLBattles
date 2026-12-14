@@ -1,0 +1,114 @@
+/* V21 — Login and FAQ. All overrides are limited to these two routes.
+   Reuses the existing Sora, Ember buttons and animated wave background. */
+.fl-v21-page.fl-game-home {
+  min-width: 0;
+  padding: clamp(20px, 4vh, 42px) 20px 36px;
+  font-family: var(--font-manrope), Inter, system-ui, sans-serif;
+  color: var(--text, #f4f1e8);
+}
+.fl-v21-page.fl-game-home::before { opacity: .08; }
+.fl-v21-page.fl-game-home::after { opacity: .16; }
+.fl-v21-page :where(h1,h2,p) { margin: 0; }
+.fl-v21-page h1 { font-size: clamp(1.7rem, 3.5vw, 2.65rem); font-weight: 800; letter-spacing: -.055em; line-height: 1.12; }
+.fl-v21-page h2 { font-size: 1.12rem; font-weight: 750; letter-spacing: -.035em; line-height: 1.3; }
+.fl-v21-page .fl-v21-kicker { display: flex; align-items: center; gap: 7px; color: var(--orange, #ff4d1c); font-size: .7rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.fl-v21-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: var(--orange, #ff4d1c); flex: 0 0 auto; }
+.fl-v21-panel { min-width: 0; background: #101010; border: 1px solid #33332f; border-radius: 14px; }
+.fl-v21-page :is(.btn-primary,.btn-secondary) { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; font-size: .85rem; text-decoration: none; white-space: normal; }
+.fl-v21-page :is(a,button,input,summary):focus-visible { outline: 2px solid #8cff6b !important; outline-offset: 3px; }
+.fl-v21-page :is(button,input):disabled { cursor: not-allowed; }
+.fl-v21-login { place-items: center; }
+.fl-v21-auth-shell { width: min(100%, 490px); min-width: 0; position: relative; z-index: 1; display: grid; gap: 15px; }
+.fl-v21-auth-header { text-align: center; display: grid; gap: 9px; }
+.fl-v21-auth-header .fl-v21-kicker { justify-content: center; }
+.fl-v21-auth-header > p:last-child,.fl-v21-faq-header p:last-child { color: #aaa9a1; font-size: .86rem; line-height: 1.5; }
+.fl-v21-auth-panel { padding: 10px; border-top-color: #72402d; }
+.fl-v21-segments { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding: 4px; background: #080808; border: 1px solid #292929; border-radius: 10px; }
+.fl-v21-page .fl-v21-segments button,.fl-v21-page .fl-v21-topic-list button { appearance: none; min-width: 0; background: #161616; border: 1px solid #30302d; border-radius: 8px; color: #c8c8c0; font: inherit; font-size: .83rem; font-weight: 650; line-height: 1.25; text-transform: none; letter-spacing: normal; box-shadow: none; transform: none; transition: none; cursor: pointer; }
+.fl-v21-page .fl-v21-segments button { padding: 11px 8px; min-height: 42px; }
+.fl-v21-page :is(.fl-v21-segments,.fl-v21-topic-list) button[aria-pressed="true"] { background: linear-gradient(110deg,#39190e,#19110e); border-color: #ad4826; color: #fff2e8; }
+.fl-v21-page :is(.fl-v21-segments,.fl-v21-topic-list) button:hover:not(:disabled) { border-color: #d56b3e; }
+.fl-v21-auth-body { padding: 18px 16px 13px; }
+.fl-v21-auth-body h2 { font-size: 1.38rem; }
+.fl-v21-description { color: #aaa9a1; font-size: .83rem; margin-top: 5px !important; line-height: 1.5; }
+.fl-v21-form { display: grid; gap: 14px; margin-top: 18px; }
+.fl-v21-field { min-width: 0; display: grid; gap: 7px; font-size: .79rem; font-weight: 650; color: #e9e7df; }
+.fl-v21-field-top { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; }
+.fl-v21-page .fl-v21-field input,.fl-v21-page .fl-v21-search input { min-width: 0; width: 100%; min-height: 45px; padding: 10px 12px; border: 1px solid #3c3b37; border-radius: 9px; background: #080808; color: #f4f1e8; font: inherit; font-size: .9rem; font-weight: 450; color-scheme: dark; box-shadow: none; }
+.fl-v21-page input::placeholder { color: #85857e; opacity: 1; }
+.fl-v21-page .fl-v21-text-button { display: inline-block; padding: 0; border: 0; background: transparent; color: #ff976e; font: inherit; font-size: .76rem; font-weight: 650; text-decoration: none; text-transform: none; letter-spacing: normal; cursor: pointer; box-shadow: none; transform: none; transition: none; }
+.fl-v21-page :is(.fl-v21-text-button,.fl-v21-auth-footer a):hover { text-decoration: underline; }
+.fl-v21-page .fl-v21-back { justify-self: center; min-height: 32px; }
+.fl-v21-page .fl-v21-legal { margin: 0; padding: 11px; border: 1px solid #33332f; border-radius: 9px; background: #161616; color: #c8c7bf; font-size: .73rem; line-height: 1.6; }
+.fl-v21-page .fl-v21-legal input { width: 17px; height: 17px; margin-top: 3px; }
+.fl-v21-page .fl-v21-legal a { color: #ff976e; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.fl-v21-page .fl-v21-submit { width: 100%; min-height: 48px; }
+.fl-v21-page .fl-v21-message { padding: 10px 12px; font-size: .8rem; font-weight: 550; line-height: 1.5; border: 1px solid; border-radius: 9px; overflow-wrap: anywhere; }
+.fl-v21-page .fl-v21-error { background: #281611; border-color: #8b4131; color: #ffd0c3; }
+.fl-v21-page .fl-v21-success { background: #152316; border-color: #426a3d; color: #d5ffc9; }
+.fl-v21-auth-footer { display: flex; align-items: center; justify-content: space-between; padding-inline: 4px; gap: 10px; }
+.fl-v21-auth-footer a { color: #bfbeb5; font-size: .78rem; text-decoration: none; }
+.fl-v21-faq.fl-game-home { place-items: start center; }
+.fl-v21-faq-shell { position: relative; z-index: 1; width: min(100%, 1000px); min-width: 0; display: grid; gap: 16px; }
+.fl-v21-faq-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.fl-v21-faq-header > div { display: grid; gap: 8px; }
+.fl-v21-faq-header .fl-v21-play { flex-shrink: 0; }
+.fl-v21-faq-grid { display: grid; grid-template-columns: 220px minmax(0,1fr); align-items: start; gap: 12px; }
+.fl-v21-categories { padding: 14px; }
+.fl-v21-categories h2 { font-size: .85rem; color: #aaa9a1; margin: 2px 0 12px; }
+.fl-v21-topic-list { display: grid; gap: 6px; }
+.fl-v21-page .fl-v21-topic-list button { display: flex; text-align: left; justify-content: space-between; align-items: center; padding: 10px; gap: 8px; min-height: 42px; font-size: .76rem; }
+.fl-v21-topic-list button small { color: #a5a49c; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.fl-v21-faq-main { padding: 16px; }
+.fl-v21-search-row { display: flex; align-items: center; gap: 12px; padding-bottom: 15px; border-bottom: 1px solid #30302b; }
+.fl-v21-search { flex: 1; min-width: 0; position: relative; }
+.fl-v21-search svg { width: 18px; height: 18px; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a7a59a; pointer-events: none; }
+.fl-v21-page .fl-v21-search input { padding-left: 39px; }
+.fl-v21-count { flex: 0 0 auto; color: #aaa9a1; font-size: .72rem; }
+.fl-v21-faq-group { display: grid; gap: 10px; padding-top: 17px; }
+.fl-v21-faq-group + .fl-v21-faq-group { margin-top: 8px; border-top: 1px solid #30302b; }
+.fl-v21-answers { display: grid; gap: 6px; }
+.fl-v21-answer { min-width: 0; border: 1px solid #30302d; border-radius: 9px; background: #151515; }
+.fl-v21-answer[open] { border-color: #825035; background: #171310; }
+.fl-v21-answer summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 46px; color: #f4f1e8; font-size: .83rem; font-weight: 650; line-height: 1.45; }
+.fl-v21-answer summary::-webkit-details-marker { display: none; }
+.fl-v21-answer summary:hover { color: #ff976e; }
+.fl-v21-plus { flex: 0 0 14px; width: 14px; height: 14px; position: relative; color: #ff976e; }
+.fl-v21-plus::before,.fl-v21-plus::after { content: ""; position: absolute; background: currentColor; width: 12px; height: 2px; top: 6px; left: 1px; }
+.fl-v21-plus::after { transform: rotate(90deg); }
+.fl-v21-answer[open] .fl-v21-plus::after { display: none; }
+.fl-v21-answer p { padding: 0 14px 13px; color: #c2c1b8; font-size: .82rem; line-height: 1.7; overflow-wrap: anywhere; }
+.fl-v21-empty { padding: 22px 0 8px; display: grid; gap: 12px; justify-items: start; }
+.fl-v21-empty p,.fl-v21-help p { font-size: .8rem; line-height: 1.5; color: #aaa9a1; }
+.fl-v21-help { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 16px; }
+.fl-v21-help h2 { margin-bottom: 5px; }
+.fl-v21-help-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) {
+  .fl-v21-page.fl-game-home { padding: 22px 14px 30px; }
+  .fl-v21-faq-grid { grid-template-columns: minmax(0,1fr); }
+  .fl-v21-categories { padding: 11px; }
+  .fl-v21-topic-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .fl-v21-faq-header { flex-wrap: wrap; }
+  .fl-v21-faq-main { padding: 12px; }
+  .fl-v21-help { align-items: flex-start; flex-direction: column; }
+  .fl-v21-help-actions { width: 100%; }
+  .fl-v21-help-actions > a { flex: 1 1 130px; }
+  .fl-v21-auth-body { padding-inline: 12px; }
+}
+@media (max-width: 380px) {
+  .fl-v21-topic-list { grid-template-columns: minmax(0,1fr); }
+  .fl-v21-search-row { flex-wrap: wrap; }
+  .fl-v21-search { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-v21-page.fl-game-home::before,.fl-v21-page.fl-game-home::after { animation: none !important; }
+}
+/* Legacy mobile rules target bare h1/h2 with !important; override only V21. */
+.fl-v21-page.fl-game-home { font-family: var(--font-manrope, system-ui), Inter, system-ui, sans-serif; }
+.fl-v21-page.fl-game-home h1 { font-size: clamp(1.7rem, 3.5vw, 2.65rem) !important; line-height: 1.12 !important; letter-spacing: -.055em !important; }
+.fl-v21-page.fl-game-home h2 { font-size: 1.12rem !important; line-height: 1.3 !important; letter-spacing: -.035em !important; }
+.fl-v21-page.fl-game-home .fl-v21-auth-body h2 { font-size: 1.38rem !important; }
+.fl-v21-page.fl-game-home .fl-v21-categories h2 { font-size: .85rem !important; }
+@media (max-width: 760px) {
+  .fl-v21-page.fl-game-home .fl-v21-field input,.fl-v21-page.fl-game-home .fl-v21-search input { font-size: 16px; }
+}

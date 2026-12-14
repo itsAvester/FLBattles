@@ -408,7 +408,7 @@ function getFriendlyUploadError(message?: string | null): string {
 }
 
 
-const MAX_BATTLE_UPLOAD_BYTES = 100 * 1024 * 1024;
+const MAX_BATTLE_UPLOAD_BYTES = 50 * 1024 * 1024;
 const BATTLE_UPLOAD_RETRY_DELAYS_MS = [0, 900, 2200];
 
 function sleep(ms: number): Promise<void> {
@@ -1148,29 +1148,7 @@ const loadChatMessages = async () => {
 
       setLobbyError(null);
 
-      let lobbyRow = lobbyData as Lobby;
-
-      // Defensive cleanup: a lobby in "searching" should never have an old
-      // battle_started_at. If it does, the client would calculate the timer
-      // from that stale timestamp and immediately show 0:00. Clear it.
-      if (lobbyRow.status === "searching" && lobbyRow.battle_started_at) {
-        const { data: cleanedLobby, error: cleanupErr } = await supabase
-          .from("battle_lobbies")
-          .update({
-            battle_started_at: null,
-            force_start: false,
-          })
-          .eq("id", battleId)
-          .eq("status", "searching")
-          .select("*")
-          .single();
-
-        if (cleanupErr) {
-          console.warn("Could not clear stale battle_started_at:", cleanupErr);
-        } else if (cleanedLobby) {
-          lobbyRow = cleanedLobby as Lobby;
-        }
-      }
+      const lobbyRow = lobbyData as Lobby;
 
       applyLobbyState(lobbyRow);
 
@@ -1504,75 +1482,6 @@ const loadChatMessages = async () => {
     };
   }, [battleId]);
 
-  // Decide when to start match + compute auto-start countdown
-/*useEffect(() => {
-  if (!lobby) return;
-
-  let cancelled = false;
-
-  const checkAutoStart = async () => {
-    if (!lobby || cancelled) return;
-
-    const playerCount = new Set(players.map((p) => p.user_id)).size;
-
-    // compute time until auto-start for display
-    if (
-      lobby.status === "searching" &&
-      !lobby.force_start &&
-      lobby.ready_at &&
-      playerCount >= lobby.min_players
-    ) {
-      const readyTime = new Date(lobby.ready_at).getTime();
-      const THREE_MIN = 3 * 60 * 1000;
-      const etaMs = readyTime + THREE_MIN - Date.now();
-      setAutoStartEta(etaMs > 0 ? Math.round(etaMs / 1000) : 0);
-    } else {
-      setAutoStartEta(null);
-    }
-
-    // If conditions are met, start the battle
-    if (shouldStartGame(lobby, playerCount)) {
-      try {
-        const nowIso = new Date().toISOString();
-
-        const { data, error } = await supabase
-          .from("battle_lobbies")
-          .update({
-            status: "in_progress",
-            battle_started_at: nowIso,
-            force_start: false,
-          })
-          .eq("id", lobby.id)
-          .eq("status", "searching")
-          .select("*")
-          .single();
-
-        if (error) {
-          console.error("Failed to update lobby to in_progress:", error);
-          return;
-        }
-
-        if (data && !cancelled) {
-          setLobby(data as Lobby);
-          setMatchStarted(true);
-          setPhase("countdown");
-          setTimeLeft(INITIAL_TIME);
-        }
-      } catch (err) {
-        console.error("startMatch unexpected error:", err);
-      }
-    }
-  };
-
-  checkAutoStart();
-
-  const interval = setInterval(checkAutoStart, 1000);
-
-  return () => {
-    cancelled = true;
-    clearInterval(interval);
-  };
-}, [lobby, players]);*/
 // Compute queue auto-start countdown for display only.
 // Supabase advance_battle_lobbies() is responsible for actually starting the battle.
 useEffect(() => {
@@ -1593,27 +1502,23 @@ useEffect(() => {
   return () => clearInterval(interval);
 }, [lobby, players]);
 
-// Automatically advance lobby phases while users are in a battle lobby.
-// This keeps lobbies moving from searching → in_progress → voting → finished.
+// Only this lobby can be advanced by an eligible participant. Cron is the fallback.
 useEffect(() => {
-  if (!battleId) return;
-
-  const advanceLobbies = async () => {
-    const { error } = await supabase.rpc("advance_battle_lobbies");
-
-    if (error) {
-      console.error("Failed to advance battle lobbies:", error);
-    }
+  if (!battleId || !currentUserId || lobby?.status === "finished") return;
+  if (!players.some(p => p.user_id === currentUserId)) return;
+  let busy = false;
+  const tick = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const { error } = await supabase.rpc("flb_tick_lobby", { p_lobby_id: battleId });
+      if (error) console.warn("Lobby tick unavailable:", error.code);
+    } finally { busy = false; }
   };
-
-  // Run once immediately when the lobby page loads
-  advanceLobbies();
-
-  // Then run every 3 seconds while the user is on this lobby page
-  const interval = setInterval(advanceLobbies, 3000);
-
-  return () => clearInterval(interval);
-}, [battleId]);
+  void tick();
+  const interval = window.setInterval(tick, 5000);
+  return () => window.clearInterval(interval);
+}, [battleId, currentUserId, lobby?.status, players.some(p => p.user_id === currentUserId)]);
 
 // Keep this player marked as active while they are inside the lobby.
 // This lets Supabase clean up players who close the tab or disconnect.
@@ -1630,14 +1535,7 @@ useEffect(() => {
 
     if (cancelled || userError || !user) return;
 
-    const { error } = await supabase
-      .from("battle_lobby_players")
-      .update({
-        last_seen_at: new Date().toISOString(),
-      })
-      .eq("lobby_id", battleId)
-      .eq("user_id", user.id)
-      .is("left_at", null);
+    const { error } = await supabase.rpc("flb_heartbeat", { p_lobby_id: battleId });
 
     if (error) {
       console.error("Failed to update lobby heartbeat:", error);
@@ -1783,7 +1681,18 @@ useEffect(() => {
 
         if (lobby?.sample_name && lobby?.sample_url) {
           setSampleName(lobby.sample_name);
-          setSampleUrl(lobby.sample_url);
+          // New host samples store an object path, not a browser-supplied URL.
+          const bucket = lobby.sample_source === "host_upload" ? "battle-audio" : "battle-samples";
+          const root = supabase.storage.from(bucket).getPublicUrl("").data.publicUrl;
+          const raw = lobby.sample_url;
+          const url = raw.startsWith("custom-samples/") && bucket === "battle-audio"
+            ? supabase.storage.from(bucket).getPublicUrl(raw).data.publicUrl : raw;
+          const parsed = new URL(url);
+          const expected = new URL(root);
+          if (parsed.origin !== expected.origin || !parsed.pathname.startsWith(expected.pathname.endsWith("/") ? expected.pathname : expected.pathname + "/") || parsed.username || parsed.password) {
+            throw new Error("Sample URL is not in the approved audio library.");
+          }
+          setSampleUrl(url);
           return;
         }
 
@@ -1791,7 +1700,17 @@ useEffect(() => {
           throw new Error("The host-uploaded sample is missing. Ask the host to recreate the lobby.");
         }
 
-        const res = await fetch(`/api/random-sample?battleId=${battleId}`);
+        if (lobby?.status !== "in_progress" || debugStartTime) return;
+
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !session?.access_token) {
+          throw new Error("Sign in again to load the battle sample.");
+        }
+        const res = await fetch(`/api/random-sample?battleId=${encodeURIComponent(battleId)}`, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${session.access_token}` },
+          cache: "no-store",
+        });
         if (!res.ok) {
           let msg = "Failed to fetch sample";
           try {
@@ -1814,7 +1733,7 @@ useEffect(() => {
     };
 
     fetchSample();
-  }, [battleId, matchStarted, lobby?.battle_started_at, lobby?.sample_name, lobby?.sample_url, lobby?.sample_source, debugStartTime]);
+  }, [battleId, matchStarted, lobby?.battle_started_at, lobby?.sample_name, lobby?.sample_url, lobby?.sample_source, lobby?.status, debugStartTime]);
 
   // ───────────────── UNIVERSAL / DEBUG TIMER ─────────────────
 
@@ -1958,70 +1877,6 @@ useEffect(() => {
     return () => window.clearTimeout(timeout);
   }, [phase]);
 
-  // ───────────────── RANKED STATS UPDATE ─────────────────
-
- /* useEffect(() => {
-    if (!isRanked) return;
-    if (phase !== "results" || statsUpdated) return;
-
-    const updateStats = async () => {
-      setUpdatingStats(true);
-      try {
-        const {
-          data: { user },
-        } = await supabase.auth.getUser();
-
-        if (!user) {
-          setUpdatingStats(false);
-          return;
-        }
-
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("id, total_battles, win_rate, rating")
-          .eq("id", user.id)
-          .single();
-
-        if (error || !data) {
-          setUpdatingStats(false);
-          return;
-        }
-
-        const profile = data as Profile;
-
-        const prevTotal = profile.total_battles ?? 0;
-        const prevWinRate = profile.win_rate ?? 0;
-        const prevRating = profile.rating ?? 0;
-
-        const prevWins =
-          prevTotal > 0 ? Math.round((prevWinRate / 100) * prevTotal) : 0;
-
-        const newTotal = prevTotal + 1;
-        const newWins = prevWins + 1; // simple "you won" mock
-        const newWinRate =
-          newTotal === 0 ? 0 : (newWins / newTotal) * 100;
-
-        const newRating = prevRating + 25; // simple rating bump
-
-        await supabase
-          .from("profiles")
-          .update({
-            total_battles: newTotal,
-            win_rate: newWinRate,
-            rating: newRating,
-            updated_at: new Date().toISOString(),
-          })
-          .eq("id", user.id);
-
-        setStatsUpdated(true);
-      } finally {
-        setUpdatingStats(false);
-      }
-    };
-
-    updateStats();
-  }, [phase, statsUpdated, isRanked]);
-*/
   // ───────────────── SUBMISSIONS / VOTING ─────────────────
 
   useEffect(() => {
@@ -2154,46 +2009,6 @@ setLoadingSubmissions(false);
     loadSubmissions();
   }, [phase, battleId]);
 
-  useEffect(() => {
-    if (phase !== "results") return;
-    if (!battleId || !battleId.trim()) return;
-
-    let cancelled = false;
-
-    const checkVotes = async () => {
-      if (isCustomLobby) return;
-
-      const { data: finalized, error } = await supabase.rpc(
-        "finalize_battle_if_ready",
-        {
-          p_battle_id: battleId,
-        }
-      );
-
-      if (cancelled) return;
-
-      if (error) {
-        console.error("Failed to check battle finalization:", error);
-        setAllVotesIn(false);
-        setVoteError(error.message || "Failed to check battle finalization.");
-        return;
-      }
-
-      if (finalized) {
-        setAllVotesIn(true);
-        router.push(`/battles/${battleId}/results`);
-      }
-    };
-
-    checkVotes();
-    const interval = setInterval(checkVotes, 5000);
-
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, [phase, battleId, router, isCustomLobby]);
-
   const minutes = Math.floor(timeLeft / 60);
   const seconds = String(timeLeft % 60).padStart(2, "0");
   const roundTimerDisplay = `${minutes}:${seconds}`;
@@ -2234,7 +2049,7 @@ setLoadingSubmissions(false);
     }
 
     if (file.size > MAX_BATTLE_UPLOAD_BYTES) {
-      setUploadError("This file is too large. Please upload an audio file under 100 MB.");
+      setUploadError("This file is too large. Please upload an audio file under 50 MB.");
       return;
     }
 
@@ -2404,19 +2219,10 @@ setLoadingSubmissions(false);
 
         setUploadProgress((prev) => Math.max(prev, Math.min(92 + attemptIndex * 2, 96)));
 
-        const { error: submissionErr } = await supabase
-          .from("battle_submissions")
-          .upsert(
-            {
-              battle_id: battleId,
-              user_id: user.id,
-              audio_path: uploadedPath,
-              created_at: new Date().toISOString(),
-            },
-            {
-              onConflict: "battle_id,user_id",
-            }
-          );
+        const { error: submissionErr } = await supabase.rpc("flb_submit_beat", {
+          p_lobby_id: battleId,
+          p_audio_path: uploadedPath,
+        });
 
         if (!submissionErr) {
           finalSubmissionError = null;
@@ -2540,50 +2346,6 @@ setLoadingSubmissions(false);
     }
   };
 
-  const handleDebugVoteForSelf = async () => {
-    setVoteError(null);
-
-    const selfSub = submissions.find((s) => s.isSelf);
-    if (!selfSub) {
-      setVoteError("No self submission found to vote for.");
-      return;
-    }
-
-    if (!battleId || !battleId.trim()) {
-      console.error("Missing battleId in handleDebugVoteForSelf:", battleId);
-      setVoteError(
-        "Missing battle id for this lobby. Please leave and rejoin the battle."
-      );
-      return;
-    }
-
-    setVoteSubmitting(true);
-    try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (userError || !user) {
-        setVoteError("You must be logged in to use debug vote.");
-        return;
-      }
-
-      const { error } = await supabase.from("battle_votes").insert({
-        battle_id: battleId,
-        voter_id: user.id,
-        submission_user_id: selfSub.user_id,
-      });
-
-      if (error) {
-        setVoteError(error.message || "Failed to insert debug vote.");
-        return;
-      }
-    } finally {
-      setVoteSubmitting(false);
-    }
-  };
-
   const handleSampleDownload = async () => {
     if (!sampleUrl || sampleDownloading) return;
 
@@ -2639,77 +2401,20 @@ setLoadingSubmissions(false);
   // ───────────────── LEAVE / PENALTY ─────────────────
 
   const handleLeaveBattle = async () => {
+    if (leaving) return;
     setLeaveError(null);
     setLeaving(true);
-
-    // only penalize if ranked AND match actually started AND not all votes in
-    const shouldPenalize = isRanked && matchStarted && !allVotesIn;
-
     try {
-      // 1) Get current user
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
-
-      if (!user || userError) {
-        console.warn("Could not load user when leaving battle:", userError);
-      } else {
-        // 2) ALWAYS remove this user from the lobby so counts stay correct
-        const { error: leaveErr } = await supabase
-  .from("battle_lobby_players")
-  .update({
-    left_at: new Date().toISOString(),
-  })
-  .eq("lobby_id", battleId)
-  .eq("user_id", user.id);
-  if (leaveErr) {
-  console.error("Failed to mark player as left:", leaveErr);
-}
-
-        // 3) If ranked and leaving during/after battle, apply rating penalty
-        if (shouldPenalize) {
-          const { data, error } = await supabase
-            .from("profiles")
-            .select("rating")
-            .eq("id", user.id)
-            .single();
-
-          if (!error && data) {
-            const prevRating: number = data.rating ?? 0;
-            const newRating = Math.max(prevRating - 50, 0);
-
-            const { error: updErr } = await supabase
-              .from("profiles")
-              .update({
-                rating: newRating,
-                updated_at: new Date().toISOString(),
-              })
-              .eq("id", user.id);
-
-            if (updErr) {
-              console.error("Leave penalty update error:", updErr);
-              setLeaveError(
-                "Something went wrong applying your leave penalty, but you have left the battle."
-              );
-            }
-          } else {
-            console.error("Failed to load profile for leave penalty:", error);
-          }
-        }
+      const { error } = await supabase.rpc("leave_battle_lobby", { p_lobby_id: battleId });
+      if (error) {
+        setLeaveError(error.message || "Could not leave this lobby. Please retry.");
+        return;
       }
-    } catch (err) {
-      console.error("Leave battle error:", err);
-      if (shouldPenalize) {
-        setLeaveError(
-          "Something went wrong applying your leave penalty, but you have left the battle."
-        );
-      }
-    } finally {
-      setLeaving(false);
       if (onLeave) onLeave();
       else router.push(isCustomLobby ? "/battles?mode=private" : "/battles?mode=ranked");
-    }
+    } catch {
+      setLeaveError("Could not confirm that you left. Please retry.");
+    } finally { setLeaving(false); }
   };
 const handleSendChatMessage = async (event: React.FormEvent<HTMLFormElement>) => {
   event.preventDefault();

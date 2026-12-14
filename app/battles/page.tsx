@@ -234,14 +234,8 @@ function BattlesContent() {
       throw new Error(uploadError.message || "Failed to upload custom sample.");
     }
 
-    const { data: publicUrlData } = supabase.storage
-      .from("battle-audio")
-      .getPublicUrl(path);
-
-    return {
-      sampleName: safeName,
-      sampleUrl: publicUrlData.publicUrl,
-    };
+    // The database validates the owned object path, never a client-supplied URL.
+    return { sampleName: safeName, sampleUrl: path };
   };
 
   const selectMode = (mode: BattleMode) => {

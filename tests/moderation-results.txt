@@ -1,0 +1,25 @@
+PASS disabled
+PASS no moderation secret
+PASS refuse public game origin config
+PASS refuse reused gameplay key
+PASS missing token
+PASS forged/invalid token
+PASS ordinary user
+PASS cross-origin
+PASS password-only
+PASS wrong token audience
+PASS wrong issuer
+PASS expired token
+PASS revoked session or wrong factor (DB mock)
+PASS DB check unavailable
+PASS invalid body
+PASS oversized body
+PASS injected field
+PASS invalid duration
+PASS protected account
+PASS rate limit (DB mock)
+PASS replayed MFA proof (DB mock)
+PASS audit unavailable or pending
+PASS Auth uncertain after audit
+PASS authorized change
+24 mocked cases passed; SQL/live auth not exercised.

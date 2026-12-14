@@ -18,7 +18,7 @@ export default function RegisteredProducerCount({
     const loadCount = async () => {
       const { count, error } = await supabase
         .from("profiles")
-        .select("*", { count: "exact", head: true });
+        .select("id", { count: "exact", head: true });
 
       if (error) {
         console.error("Error loading registered producer count:", error);

@@ -12,8 +12,6 @@ const CURRENT_PRIVACY_VERSION = "privacy-v1";
 const CURRENT_COPYRIGHT_POLICY_VERSION = "copyright-policy-v1";
 const CURRENT_BATTLE_RULES_VERSION = "battle-rules-v1";
 
-const SIGNUP_LEGAL_ACCEPTANCE_TEXT =
-  "I am at least 13 years old and agree to the Terms, Privacy Policy, Battle Rules, and Copyright Policy. I understand that I may only upload audio that I created or have permission to use.";
 
 
 export default function LoginPage() {
@@ -64,46 +62,26 @@ export default function LoginPage() {
           );
         }
 
-        const acceptedAt = new Date().toISOString();
-
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-        });
-
-        if (error) throw error;
-
-        if (data.user) {
-          const profileResponse = await fetch("/api/create-profile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              userId: data.user.id,
-              email: data.user.email,
-              legalAcceptance: {
+          options: {
+            data: {
+              flb_legal_acceptance: {
                 accepted: true,
                 ageConfirmed: true,
-                acceptedAt,
                 termsVersion: CURRENT_TERMS_VERSION,
                 privacyVersion: CURRENT_PRIVACY_VERSION,
                 copyrightPolicyVersion: CURRENT_COPYRIGHT_POLICY_VERSION,
                 battleRulesVersion: CURRENT_BATTLE_RULES_VERSION,
-                acceptanceText: SIGNUP_LEGAL_ACCEPTANCE_TEXT,
               },
-            }),
-          });
-
-          if (!profileResponse.ok) {
-            let message = "Your account was created, but your profile/legal acceptance record could not be saved.";
-            try {
-              const body = await profileResponse.json();
-              message = body.error || message;
-            } catch {
-              // ignore json parse errors
-            }
-
-            throw new Error(message);
-          }
+            },
+          },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          setSuccessMsg("Check your email to confirm your account, then sign in.");
+          return;
         }
       } else if (mode === "login") {
         const { error } = await supabase.auth.signInWithPassword({

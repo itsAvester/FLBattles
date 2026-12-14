@@ -1,0 +1,6 @@
+PASS no direct protected table writes in patched BattleLobby
+PASS scoped gameplay RPCs used instead of old global or privileged calls
+PASS expected static SQL guards and metadata verification present
+PASS source contract updates for storage paths and column grants
+PASS current dependency versions not overwritten
+5 static regression groups passed; SQL was not executed.

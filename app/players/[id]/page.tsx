@@ -198,7 +198,7 @@ export default function PlayerPage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("*")
+        .select("id, display_name, total_battles, win_rate, rating, spotify_url, soundcloud_url, youtube_url, selected_badge_key")
         .eq("id", playerId as string)
         .single();
 

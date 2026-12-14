@@ -114,7 +114,6 @@ export default function SubmitSamplePage() {
           user_id: user.id,
           file_path: filePath,
           original_filename: sampleFile.name,
-          status: "pending",
           notes: notes.trim() || null,
 
           // Rights confirmation record

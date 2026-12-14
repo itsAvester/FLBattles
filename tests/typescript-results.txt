@@ -1,0 +1,15 @@
+PASS app/admin/moderation/page.tsx
+PASS app/api/admin/moderation/route.ts
+PASS app/api/create-profile/route.tsx
+PASS app/api/random-sample/route.tsx
+PASS app/battles/page.tsx
+PASS app/components/BattleLobby.tsx
+PASS app/components/BattleQueue.tsx
+PASS app/components/RegisteredProducerCount.tsx
+PASS app/login/page.tsx
+PASS app/players/[id]/page.tsx
+PASS app/robots.ts
+PASS app/samples/submit/page.tsx
+PASS lib/supabaseAdmin.tsx
+PASS next.config.ts
+14 files, 0 syntax/transpilation diagnostics (not full build/typecheck).

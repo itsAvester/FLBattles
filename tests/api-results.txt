@@ -1,0 +1,18 @@
+PASS missing token
+PASS bad authorization scheme
+PASS invalid lobby ID
+PASS invalid token
+PASS missing user
+PASS anonymous user
+PASS nonmember or banned gate denies
+PASS wrong phase or format gate denies
+PASS existing sample avoids catalog
+Random sample request failed
+PASS RPC unavailable fails closed
+PASS authorized assignment
+PASS phase changes before write
+PASS membership changes before write
+Random sample request failed
+PASS catalog failure
+PASS retired profile endpoint
+15/15 mock tests passed

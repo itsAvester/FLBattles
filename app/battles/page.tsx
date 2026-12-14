@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabaseClient";
 
 type CreatingState = null | "ranked" | "custom" | "joining";
 type BattleMode = "ranked" | "custom" | "join";
-type SampleSource = "random" | "host_upload";
+type SampleSource = "random" | "host_upload" | "none";
 type VotingStyle = "everyone" | "host";
 
 type LobbyRpcResponse = {
@@ -452,11 +452,12 @@ function BattlesContent() {
                         {BATTLE_DURATIONS.map((duration) => <option key={duration.seconds} value={duration.seconds}>{duration.label}</option>)}
                       </select>
                     </label>
-                    <fieldset className="fl-hub-choice">
-                      <legend>Sample</legend>
-                      <div className="fl-hub-segments">
+                    <fieldset className="fl-hub-choice fl-hub-sample-choice">
+                      <legend>Beat format</legend>
+                      <div className="fl-hub-segments fl-hub-sample-segments">
                         <button type="button" aria-pressed={sampleSource === "random"} onClick={() => { setSampleSource("random"); setSampleFile(null); }}>Random</button>
                         <button type="button" aria-pressed={sampleSource === "host_upload"} onClick={() => setSampleSource("host_upload")}>Upload</button>
+                        <button type="button" aria-pressed={sampleSource === "none"} onClick={() => { setSampleSource("none"); setSampleFile(null); }}>From scratch</button>
                       </div>
                     </fieldset>
                     <fieldset className="fl-hub-choice">

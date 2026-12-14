@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { supabase } from "../../lib/supabaseClient";
 import type { User } from "@supabase/supabase-js";
+import "./v20-interactions.css";
 
 const mobileNavItems = [
   { href: "/battles", label: "Battles", icon: "⚔" },
@@ -57,7 +58,7 @@ export default function NavBar() {
 
   return (
     <>
-    <nav className="nav nav-pro">
+    <nav className="nav nav-pro fl-nav-responsive">
       <div className="nav-pro-main">
         <Link href="/" className="logo nav-pro-logo" onClick={closeMenu}>
           FL BATTLES

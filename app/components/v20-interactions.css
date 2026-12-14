@@ -1,0 +1,47 @@
+/* V20: local, high-specificity overrides. Keep existing typography and layout. */
+html body .nav.nav-pro.fl-nav-responsive {
+  background: #080808 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  isolation: isolate;
+}
+/* Instant hover feedback. No animated blur, glow, shadow, or movement. */
+html body .nav.nav-pro.fl-nav-responsive .nav-pro-links > a,
+html body .nav.nav-pro.fl-nav-responsive .nav-pro-main > a,
+html body .nav.nav-pro.fl-nav-responsive .nav-account-block .nav-auth-button,
+html body .nav.nav-pro.fl-nav-responsive .nav-menu-button {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+html body .nav.nav-pro.fl-nav-responsive .nav-pro-links > a:hover {
+  color: var(--text, #f4f1e8) !important;
+  border-color: #ad4826 !important;
+  background: #24160f !important;
+  box-shadow: none !important;
+}
+html body .nav.nav-pro.fl-nav-responsive .nav-account-block .nav-auth-button:hover {
+  --ember-hover-bg: #242424;
+  --ember-hover-shadow: none;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body .nav.nav-pro.fl-nav-responsive :is(a, button):focus-visible {
+  outline: 2px solid var(--green, #8cff6b) !important;
+  outline-offset: 3px !important;
+}
+/* Three equal choices on a full row so labels remain legible at mobile widths. */
+.fl-battle-hub .fl-hub-sample-choice { grid-column: 1 / -1; }
+.fl-battle-hub .fl-hub-sample-choice + .fl-hub-choice { grid-column: 1 / -1; }
+.fl-battle-hub .fl-hub-sample-segments { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+html body .fl-battle-hub .fl-hub-sample-segments button { white-space: normal; line-height: 1.2; }
+.fl-session-card .fl-scratch-card { align-content: start; }
+.fl-session-card .fl-scratch-card p { margin: 8px 0 0; line-height: 1.5; }
+/* Match the higher-specificity legacy Ember interactive selectors too. */
+html body .nav.nav-pro.fl-nav-responsive .nav-account-block .nav-auth-button.nav-auth-button:is(:hover, :active) {
+  transition: none !important;
+  transform: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}

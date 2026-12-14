@@ -54,7 +54,7 @@ type Lobby = {
   finished_at: string | null;
   host_user_id: string | null;
   battle_duration_seconds: number | null;
-  sample_source: "random" | "host_upload" | null;
+  sample_source: "random" | "host_upload" | "none" | null;
   voting_style: "everyone" | "host" | null;
   sample_name: string | null;
   sample_url: string | null;
@@ -910,6 +910,7 @@ const submittedUsersLoadedRef = useRef(false);
   const battleDurationDisplay = formatDuration(battleDurationSeconds);
   const isCustomLobby = lobby?.mode === "custom" || requestedMode === "custom";
   const isRanked = !isCustomLobby;
+  const isScratchBattle = lobby?.mode === "custom" && lobby.sample_source === "none";
   const isHostVoting = lobby?.voting_style === "host";
   const currentUserIsHost = !!currentUserId && currentUserId === lobby?.host_user_id;
   const customVotingOpen = isCustomLobby && lobby?.status === "voting";
@@ -1671,9 +1672,18 @@ useEffect(() => {
   // Custom host-uploaded samples are already saved on the lobby.
   // Random samples still use the API, which also saves the selected random sample on the lobby.
   useEffect(() => {
+    // A from-scratch custom battle intentionally has no sample. Never call the sample API.
+    if (isScratchBattle) {
+      setSampleName(null);
+      setSampleUrl(null);
+      setSampleError(null);
+      setSampleDownloadError(null);
+      setSampleLoading(false);
+      return;
+    }
     const startIso = lobby?.battle_started_at ?? debugStartTime;
-    if (!matchStarted || !startIso) return;
-
+    if (!matchStarted || !startIso || !lobby?.sample_source) return;
+    const controller = new AbortController();
     const fetchSample = async () => {
       try {
         setSampleLoading(true);
@@ -1703,6 +1713,7 @@ useEffect(() => {
         if (lobby?.status !== "in_progress" || debugStartTime) return;
 
         const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (controller.signal.aborted) return;
         if (sessionError || !session?.access_token) {
           throw new Error("Sign in again to load the battle sample.");
         }
@@ -1710,6 +1721,7 @@ useEffect(() => {
           method: "POST",
           headers: { Authorization: `Bearer ${session.access_token}` },
           cache: "no-store",
+          signal: controller.signal,
         });
         if (!res.ok) {
           let msg = "Failed to fetch sample";
@@ -1723,17 +1735,19 @@ useEffect(() => {
         }
 
         const data: { filename: string; url: string } = await res.json();
+        if (controller.signal.aborted) return;
         setSampleName(data.filename);
         setSampleUrl(data.url);
       } catch (err: any) {
-        setSampleError(err.message || "Unknown error");
+        if (!controller.signal.aborted) setSampleError(err.message || "Unknown error");
       } finally {
-        setSampleLoading(false);
+        if (!controller.signal.aborted) setSampleLoading(false);
       }
     };
 
     fetchSample();
-  }, [battleId, matchStarted, lobby?.battle_started_at, lobby?.sample_name, lobby?.sample_url, lobby?.sample_source, lobby?.status, debugStartTime]);
+    return () => controller.abort();
+  }, [isScratchBattle, battleId, matchStarted, lobby?.battle_started_at, lobby?.sample_name, lobby?.sample_url, lobby?.sample_source, lobby?.status, debugStartTime]);
 
   // ───────────────── UNIVERSAL / DEBUG TIMER ─────────────────
 
@@ -2577,7 +2591,7 @@ useEffect(() => {
                   : "battle-lobby-mode-pill-custom"
               }`}
             >
-              {isRanked ? "Ranked" : "Private · Unranked"}
+              {isRanked ? "Ranked" : isScratchBattle ? "Private · From scratch" : "Private · Unranked"}
             </span>
           </div>
 
@@ -2873,16 +2887,22 @@ useEffect(() => {
                     <div className="battle-production-topbar">
                       <div>
                         
-                        <h3 className="battle-production-title">Sample &amp; submission</h3>
+                        <h3 className="battle-production-title">{isScratchBattle ? "Create & submit" : "Sample & submission"}</h3>
                       </div>
 
                     </div>
 
                     <p className="battle-production-description">
-                      Flip the sample in your DAW. Upload before time runs out.
+                      {isScratchBattle ? "Make any beat using your own sounds. Upload before time runs out." : "Flip the sample in your DAW. Upload before time runs out."}
                     </p>
 
                     <div className="battle-production-grid battle-production-grid-inline">
+                      {isScratchBattle ? (
+                        <div className="battle-sample-card fl-scratch-card">
+                          <div className="battle-sample-card-head"><h4>From scratch</h4></div>
+                          <p className="battle-production-muted">No required sample. Use your own sounds or samples you have the rights to use.</p>
+                        </div>
+                      ) : (
                       <div className="battle-sample-card">
                         <div className="battle-sample-card-head">
                           <div>
@@ -2952,6 +2972,7 @@ useEffect(() => {
                           </>
                         )}
                       </div>
+                      )}
 
                       <div className="battle-upload-card">
                         <div className="battle-upload-card-head">

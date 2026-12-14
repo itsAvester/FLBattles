@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 import Link from "next/link";
+import { LatestWinner } from "../components/RecentChampions";
 import { supabase } from "../../lib/supabaseClient";
 import { BadgeIcon } from "../../lib/badges";
 
@@ -272,6 +273,8 @@ export default function LeaderboardPage() {
           </div>
           <Link href="/battles?mode=ranked" className="btn-ranked fl-lb-play">Play ranked <span aria-hidden="true">›</span></Link>
         </header>
+
+        <LatestWinner />
 
         <div className="fl-lb-toolbar">
           <div className="fl-lb-stats">

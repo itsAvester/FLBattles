@@ -1,13 +1,11 @@
 import "./globals.css";
-import "./components/v22-community-banner.css";
+import "./components/v23-community-placement.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import NavBar from "./components/NavBar";
 import SiteFooter from "./components/SiteFooter";
 import { Sora } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import RegisteredProducerCount from "./components/RegisteredProducerCount";
-import { LatestWinner } from "./components/RecentChampions";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -73,15 +71,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <div className="fl-site-first-screen">
           <NavBar />
-
-          <div className="fl-community-banner" aria-label="Community activity">
-            <div className="fl-community-count">
-              <span className="fl-community-dot" aria-hidden="true" />
-              <RegisteredProducerCount className="fl-community-number" suffix="+" />
-              <span>Producers joined</span>
-            </div>
-            <LatestWinner />
-          </div>
 
           <main className="page">{children}</main>
         </div>

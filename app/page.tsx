@@ -1,5 +1,6 @@
 // app/page.tsx
 import Image from "next/image";
+import RegisteredProducerCount from "./components/RegisteredProducerCount";
 import privateIcon from "../public/icons/battle-private.png";
 import joinIcon from "../public/icons/battle-join.png";
 import rankedIcon from "../public/icons/battle-ranked.png";
@@ -48,6 +49,11 @@ export default function HomePage() {
             <span className="fl-game-arrow" aria-hidden="true" />
           </a>
         </nav>
+
+        <p className="fl-home-community">
+          <span className="fl-community-dot" aria-hidden="true" />
+          <span>Join <RegisteredProducerCount className="fl-community-number" suffix="+" /> producers</span>
+        </p>
       </div>
     </section>
   );

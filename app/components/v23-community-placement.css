@@ -1,0 +1,68 @@
+/* V23 — community information belongs to the relevant page, not the navbar. */
+.fl-game-menu > .fl-home-community {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: #aaa;
+  font-size: .81rem;
+  line-height: 1.5;
+  text-align: center;
+  letter-spacing: 0;
+  font-family: var(--font-manrope), Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.fl-home-community .fl-community-dot {
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8cff6b;
+}
+.fl-home-community .fl-community-number {
+  color: #8cff6b;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.fl-lb-shell > .fl-community-winner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 11px 15px;
+  border: 1px solid rgba(246, 198, 91, .24);
+  border-radius: 10px;
+  background: linear-gradient(105deg, rgba(246, 198, 91, .075), transparent 80%), #111110;
+  font-size: .82rem;
+  line-height: 1.45;
+  font-family: var(--font-manrope), Inter, ui-sans-serif, system-ui, sans-serif;
+}
+.fl-lb-shell > .fl-community-winner .fl-community-trophy {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: #f6c65b;
+}
+.fl-lb-shell > .fl-community-winner .fl-community-winner-label {
+  color: #b9b6ac;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.fl-lb-shell > .fl-community-winner .fl-community-winner-name {
+  display: block;
+  color: #f6c65b;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .fl-game-menu > .fl-home-community { margin-top: 14px; font-size: .75rem; }
+  .fl-lb-shell > .fl-community-winner { padding: 10px 12px; font-size: .77rem; }
+}
